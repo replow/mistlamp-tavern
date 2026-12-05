@@ -1282,13 +1282,72 @@ html.theme-fade,html.theme-fade *,html.theme-fade *::before,html.theme-fade *::a
 .home-hero[data-role="yan"] .home-hero-art img{object-position:64% 38%}
 .home-hero-art::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--bg) 0%,rgba(13,15,20,.55) 17%,transparent 44%),linear-gradient(90deg,#111219 0%,rgba(17,18,25,.97) 18%,rgba(17,18,25,.83) 37%,rgba(17,18,25,.18) 74%,rgba(17,18,25,.08) 100%)}
 .home-hero-inner{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:end;gap:0 16px;padding:var(--home-top-overlap,0px) var(--home-gutter) clamp(28px,5vw,72px);min-height:clamp(500px,55vw,680px)}
+/* One tonal search surface over the cover; results attach without growing the hero. */
 .home-search-row{grid-column:1/-1;position:relative;z-index:5;align-self:start;color:var(--text)}
-.home-search-row .market-search{inline-size:min(100%,32rem);flex:none}
-.home-search-row .market-search-field{min-block-size:46px;border-radius:15px;border:1px solid #fff3;background:#161820e6;color:#f9f7f4;box-shadow:inset 0 1px 0 #fff1}
-.home-search-row .market-search-field :is(#search,.market-search-leading,.market-search-kbd,.market-search-clear){color:inherit}
-.home-search-row .market-search-field #search{min-height:44px}
-.home-search-row .market-search-field #search::placeholder{color:#c5c5ce}
-.home-search-row .market-search:has(.market-search-panel:not([hidden])) .market-search-field{border-radius:15px 15px 0 0}
+.home-search-row .market-search{
+  --search-bg:#24252ef5;--search-raised:#2c2d37;--search-ink:#fcf8f2;
+  --search-muted:#c5c3ce;--search-line:#7d7a894f;--search-focus:#efdab2;
+  inline-size:min(100%,420px);flex:none
+}
+:root[data-theme="light"] .home-search-row .market-search{
+  --search-bg:#f7f3edf7;--search-raised:#ece7df;--search-ink:#242128;
+  --search-muted:#5c5560;--search-line:#6a626946;--search-focus:#6c4d25
+}
+.home-search-row .market-search-field{
+  min-block-size:52px;padding-inline:16px 7px;gap:10px;box-sizing:border-box;
+  border:1px solid var(--search-line);border-radius:30px;
+  background:var(--search-bg);color:var(--search-ink);box-shadow:0 2px 10px #0002;
+  transition:border-radius 180ms cubic-bezier(.2,0,0,1),border-color 150ms ease,box-shadow 150ms ease
+}
+:root[data-theme="light"] .home-search-row .market-search-field{background:var(--search-bg);box-shadow:0 2px 10px #0002}
+.home-search-row .market-search-field:hover{border-color:color-mix(in srgb,var(--search-muted) 55%,transparent)}
+.home-search-row .market-search-field:focus-within{
+  outline:none;border-color:var(--search-focus);
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--search-focus) 28%,transparent)
+}
+.home-search-row .market-search-field #search{
+  flex:1 1 0;min-inline-size:0;min-height:50px;font-size:16px;color:var(--search-ink)
+}
+.home-search-row .market-search-field #search::placeholder{color:var(--search-muted);opacity:1}
+.home-search-row .market-search-leading,.home-search-row :is(.market-search-clear,.market-search-kbd){color:var(--search-muted)}
+.home-search-row .market-search-leading .icon{width:21px;height:21px;stroke-width:1.85}
+.home-search-row .market-search-clear-slot{width:auto}
+.home-search-row .market-search-clear-slot:not(:has(button:not([hidden]))){display:none}
+.home-search-row .market-search-clear{width:40px;height:40px;border-radius:50%;--md-pressed-radius:50%}
+.home-search-row .market-search-clear .icon{width:19px;height:19px}
+.home-search-row .market-search-kbd{
+  display:none;flex:none;white-space:nowrap;background:var(--search-raised);
+  border:1px solid var(--search-line);border-radius:8px;height:25px;padding-inline:7px
+}
+.home-search-row .market-search:has(.market-search-panel:not([hidden])) .market-search-field{border-radius:25px 25px 0 0}
+.home-search-row .market-search-panel{
+  padding:8px;border:1px solid var(--search-line);border-top:0;border-radius:0 0 25px 25px;
+  background:var(--search-bg);color:var(--search-ink);box-shadow:0 16px 30px -10px #0008;
+  animation:search-tonal-reveal 150ms cubic-bezier(.2,0,0,1) both
+}
+@keyframes search-tonal-reveal{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.home-search-row .market-search-panel :is(.market-search-status,.market-search-label,.market-search-copy small){color:var(--search-muted)}
+.home-search-row .market-search-row{border-radius:15px;color:inherit}
+.home-search-row .market-search-icon{background:var(--search-raised);border-radius:50%}
+.home-search-row .market-search-row[aria-selected="true"]{background:var(--search-raised);color:var(--search-ink);border-color:var(--search-line)}
+@media(hover:hover){.home-search-row .market-search-row:hover{background:var(--search-raised);border-color:var(--search-line)}}
+@media(min-width:961px){
+  .home-search-row .market-search:not(:has(.market-search-clear:not([hidden]))) .market-search-kbd{display:inline-flex}
+}
+@media(max-width:720px){
+  .home-search-row .market-search{inline-size:100%}
+  .home-search-row .market-search-field{min-block-size:56px;padding-inline:14px 5px;gap:10px}
+  .home-search-row .market-search-field #search{min-height:54px}
+  .home-search-row .market-search-clear{width:44px;height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-search-row .market-search-field{transition:none}
+  .home-search-row .market-search-panel{animation:none}
+}
+@media(forced-colors:active){
+  .home-search-row .market-search-field,.home-search-row .market-search-panel{border-color:CanvasText}
+  .home-search-row .market-search-field:focus-within{outline:2px solid Highlight}
+}
 .home-switch{grid-column:1/-1;display:flex;align-items:center;gap:23px;align-self:start;padding-top:22px}
 .home-switch button{position:relative;min-height:39px;padding:0 0 8px;border:0;background:none;color:#c4c4cf;font-weight:650}
 .home-switch .home-switch-active,.home-switch button:hover{color:#fff}
@@ -1306,17 +1365,11 @@ html.theme-fade,html.theme-fade *,html.theme-fade *::before,html.theme-fade *::a
 .home-hero-actions .outlined{color:#faf8f4;background:#25252cb3;border-color:#fff5}
 .home-hero-actions .button:hover{filter:brightness(1.14)}
 .home-thumbs{grid-column:1/-1;justify-self:end;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,440px);gap:8px}
-.home-carousel-controls{grid-column:1/-1;justify-self:end;display:grid;grid-template-columns:44px minmax(0,1fr);align-items:end;gap:8px;width:min(100%,492px)}
-.home-carousel-controls .home-thumbs{grid-column:auto;width:100%}
-.home-carousel-toggle{width:44px;height:44px;border:1px solid #fff5;border-radius:12px;background:#181922e6;color:#faf8f4}
-.home-carousel-toggle:hover{background:#353440}
-.home-carousel-toggle:focus-visible{outline:2px solid #f7e1bc;outline-offset:2px}
 .home-thumb{position:relative;display:block;min-width:0;padding:0;aspect-ratio:2.05;overflow:hidden;border:1px solid #fff3;border-radius:10px;background:#191a23;color:#fff;isolation:isolate}
 .home-thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 30%;opacity:.69}
 .home-thumb span{position:absolute;inset:auto 0 0;padding:10px 7px 5px;background:linear-gradient(transparent,#0a0b10e6);font-size:.72rem;font-weight:700;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;text-align:left}
-.home-thumb[aria-pressed="true"]{box-shadow:inset 0 0 0 2px #f7e1bc;border-color:#f7e1bc}
+.home-thumb[aria-pressed="true"]{border-color:#f7e1bcb3}
 .home-thumb[aria-pressed="true"] img,.home-thumb:hover img{opacity:1}
-.home-thumb[aria-pressed="true"]::after{content:"";position:absolute;inset:auto 2px 2px;height:3px;background:#f7e1bc;border-radius:3px}
 .home-section{margin-top:clamp(25px,4vw,56px)}
 .home-hero + .home-section{margin-top:12px}
 .home-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
@@ -1398,7 +1451,6 @@ html.theme-fade,html.theme-fade *,html.theme-fade *::before,html.theme-fade *::a
   .home-switch{padding-top:12px}
   .home-search-row .market-search{width:100%}
   .home-thumbs{justify-self:stretch;width:auto}
-  .home-carousel-controls{justify-self:stretch;width:auto}
   .home-recent-grid{grid-template-columns:1fr;gap:7px}
   .home-recent-card{min-height:56px;padding-block:6px}
   .home-recent-card .avatar{width:37px;height:37px}
@@ -1542,7 +1594,6 @@ const glyphs = {
   close:'<path d="m6 6 12 12M18 6 6 18"/>',
   send:'<path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/>',
   play:'<path d="M8 5v14l11-7Z"/>',
-  pause:'<path d="M9 5v14M15 5v14"/>',
   retry:'<path d="M20 10a8 8 0 1 0-1.9 7.6M20 4v6h-6"/>',
   list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
@@ -2303,32 +2354,27 @@ function marketSearchField() {
 const homeFeatureIds = characters.slice(0,3).map(role=>role.id);
 const homeCarouselDelay = 6500;
 let homeCarousel;
-let homeCarouselPreference;
 const homeCarouselMotionReduced = () => systemMotion.matches || motionPreference.matches;
 
 function mountHomeCarousel(stage) {
   homeCarousel?.dispose();
-  const toggle = stage.querySelector('.home-carousel-toggle');
   const content = stage.querySelector('.home-feature-content');
   const events = new AbortController();
   const {signal} = events;
   let timer;
   let inView = typeof IntersectionObserver !== 'function';
   let hovering = false;
-  const enabled = () => homeFeatureIds.length>1 &&
-    (homeCarouselPreference ?? !homeCarouselMotionReduced());
-  const focused = () => stage.contains(document.activeElement) && document.activeElement!==toggle;
+  const enabled = () => homeFeatureIds.length>1 && !homeCarouselMotionReduced();
+  const focused = () => {
+    const active = document.activeElement;
+    return Boolean(active && stage.contains(active) &&
+      (active.matches(':focus-visible') || active.matches('input,textarea,select,[contenteditable]')));
+  };
   const guarded = () => stage.isConnected && view.page==='market' && !document.hidden &&
     inView && !hovering && !focused() && !dialog.open && !drawerOpen();
   const sync = () => {
     clearTimeout(timer);
     const running = enabled();
-    const label = running ? '暂停精选角色轮播' : '播放精选角色轮播';
-    if (toggle.getAttribute('aria-label')!==label) {
-      toggle.setAttribute('aria-label',label);
-      toggle.title = label;
-      toggle.innerHTML = icon(running?'pause':'play');
-    }
     content.setAttribute('aria-live',running ? 'off' : 'polite');
     if (!running || !guarded()) return;
     timer = setTimeout(()=>{
@@ -2339,11 +2385,8 @@ function mountHomeCarousel(stage) {
       sync();
     },homeCarouselDelay);
   };
-  toggle.hidden = homeFeatureIds.length<2;
-  stage.addEventListener('pointerover',event=>{
-    if (event.pointerType!=='mouse') return;
-    const next = !toggle.contains(event.target);
-    if (hovering!==next) { hovering = next; sync(); }
+  stage.addEventListener('pointerenter',event=>{
+    if (event.pointerType==='mouse' && !hovering) { hovering = true; sync(); }
   },{signal});
   stage.addEventListener('pointerleave',event=>{
     if (event.pointerType==='mouse' && hovering) { hovering = false; sync(); }
@@ -2351,10 +2394,7 @@ function mountHomeCarousel(stage) {
   stage.addEventListener('focusin',sync,{signal});
   stage.addEventListener('focusout',()=>queueMicrotask(()=>{ if (!signal.aborted) sync(); }),{signal});
   document.addEventListener('visibilitychange',sync,{signal});
-  systemMotion.addEventListener?.('change',()=>{
-    if (homeCarouselMotionReduced()) homeCarouselPreference = undefined;
-    sync();
-  },{signal});
+  systemMotion.addEventListener?.('change',sync,{signal});
 
   const intersection = typeof IntersectionObserver==='function' ? new IntersectionObserver(entries=>{
     if (signal.aborted) return;
@@ -2369,13 +2409,8 @@ function mountHomeCarousel(stage) {
   homeCarousel = {
     choose(roleId) {
       if (!homeFeatureIds.includes(roleId)) return;
-      homeCarouselPreference = false;
-      sync();
       view.featuredRole = roleId;
       renderHomeFeature(true);
-    },
-    toggle() {
-      homeCarouselPreference = !enabled();
       sync();
     },
     dispose() {
@@ -2620,8 +2655,7 @@ function renderMarket() {
     '<div class="home-switch" aria-label="市场导航"><button type="button" class="home-switch-active" data-action="home-top" aria-current="page">发现</button><button type="button" data-action="home-genre" data-value="收藏">收藏</button></div>'+
     '<div class="home-feature-copy"><span class="home-feature-tag">✦ 精选角色</span><div class="home-feature-content" aria-live="off"><h2 class="home-character-name"></h2><p class="home-character-intro"></p><div class="home-character-meta"></div></div>'+
     '<div class="home-hero-actions">'+button('开始对话','open-chat',{style:'filled',glyph:'play'})+button('角色详情','detail',{style:'outlined',glyph:'info'})+'</div></div>'+
-    '<div class="home-carousel-controls">'+iconButton('暂停精选角色轮播','home-carousel-toggle','pause',{css:'home-carousel-toggle'})+
-    '<div class="home-thumbs" role="group" aria-label="切换精选角色">'+thumbs+'</div></div></div></section>'+
+    '<div class="home-thumbs" role="group" aria-label="切换精选角色">'+thumbs+'</div></div></section>'+
     renderHomeSections()+marketPresets()+'<section class="home-section home-catalog" id="home-catalog" aria-labelledby="market-list-title" tabindex="-1">'+
     homeHeading('market-list-title','角色图鉴','<div class="home-catalog-tools"><span id="market-count" class="count" aria-live="polite"></span>'+sort+'</div>')+
     '<div class="chips" aria-label="角色分类与筛选">'+topics+'</div><div id="market-followed-authors"></div><div id="market-items" class="character-grid"></div></section></div>';
@@ -3346,7 +3380,6 @@ document.addEventListener('click',event=>{
     },
     'home-top':()=>window.scrollTo({top:0,behavior:motionPreference.matches?'auto':'smooth'}),
     'home-feature':()=>homeCarousel?.choose(value),
-    'home-carousel-toggle':()=>homeCarousel?.toggle(),
     'home-genre':()=>filterMarket(value,true),
     'home-rank-step':()=>{
       const list = app.querySelector('.home-rank-list');
