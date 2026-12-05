@@ -930,7 +930,7 @@ html.is-scrolled .appbar{background:var(--bar-bg);border-bottom-color:var(--chro
   :root[data-desktop-nav="top"] .appbar{background:var(--raised);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
 /* ===== Desktop (pointer / PC) refinement ===== */
-.bar-search,.card-quick-chat,.market-search-kbd{display:none}
+.bar-search,.card-quick-chat,.market-search-kbd,.font-seg,.setting-card .desktop-nav-seg,.setting-card .setting-model-seg{display:none}
 .kbd{
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   font-size:.7rem;font-weight:600;line-height:1;letter-spacing:.02em;
@@ -1078,22 +1078,41 @@ html.is-scrolled .appbar{background:var(--bar-bg);border-bottom-color:var(--chro
   .send{min-width:36px;min-height:36px;border-radius:8px}
   .send .icon{width:17px;height:17px}
   .composer-note{margin-top:4px;font-size:.7rem}
-  /* Desktop switches, stepper, dialogs & world/settings cards */
-  .setting-card{padding:16px}
-  .setting-card h2{font-size:1.05rem}
-  .setting-card .setting-row{min-height:44px;padding-block:4px;font-size:.875rem}
-  .switch-control{width:40px;height:28px}
-  .switch-track{width:38px;height:22px;border-width:1.5px}
-  .switch-thumb{left:10px;width:12px;height:12px}
-  .switch-thumb .icon{width:9px;height:9px}
-  .switch-control input:checked + .switch-track .switch-thumb{left:26px;width:16px;height:16px}
-  .switch-control input:checked + .switch-track .icon:last-child{width:11px;height:11px}
-  .setting-switch:active .switch-control input + .switch-track .switch-thumb{width:18px;height:18px}
-  .font-stepper{grid-template-columns:32px 34px 32px;gap:4px}
-  .font-stepper output{font-size:.92rem}
-  .font-stepper .font-step-button{width:32px;height:32px;border-radius:8px}
-  .font-stepper .font-step-button .icon{width:15px;height:15px}
-  .desktop-nav-setting select{min-height:32px}
+  /* Desktop switches, segmented controls, dialogs & world/settings cards */
+  .setting-card{padding:16px 18px}
+  .setting-card h2{font-size:.98rem}
+  .setting-card .setting-row{min-height:42px;padding-block:6px;font-size:.86rem}
+  .setting-card .hint{font-size:.8rem}
+  /* Clean desktop toggle: no inner X/check glyph, flat macOS/Windows proportions */
+  .switch-control{width:34px;height:22px}
+  .switch-track{width:34px;height:20px;border:1px solid var(--line-strong);background:var(--soft)}
+  .switch-thumb{left:10px;width:14px;height:14px;background:var(--muted);box-shadow:0 1px 2px rgba(0,0,0,.22)}
+  .switch-thumb .icon{display:none!important}
+  .switch-control input:checked + .switch-track{background:var(--primary);border-color:var(--primary)}
+  .switch-control input:checked + .switch-track .switch-thumb{left:24px;width:14px;height:14px;background:var(--on-primary)}
+  .setting-switch:active .switch-control input + .switch-track .switch-thumb{width:16px;height:14px}
+  .setting-switch:hover .switch-thumb{box-shadow:0 0 0 3px color-mix(in srgb,var(--text) 10%,transparent)}
+  /* Replace touch +/- stepper & full-width selects with desktop segmented controls */
+  .font-stepper,.desktop-nav-select,.setting-model-select{display:none!important}
+  .font-seg,.desktop-nav-seg,.setting-model-seg{display:inline-flex}
+  .setting-card .desktop-nav-seg,.setting-card .setting-model-seg{display:flex}
+  .seg-group{
+    display:inline-flex;align-items:center;gap:2px;padding:2px;
+    border-radius:8px;border:1px solid var(--line);background:var(--soft);flex:none
+  }
+  .seg-btn{
+    display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;
+    border:0;border-radius:6px;background:transparent;color:var(--muted);
+    font-size:.8rem;font-weight:500;white-space:nowrap;cursor:pointer;
+    transition:background-color .15s,color .15s,box-shadow .15s
+  }
+  .seg-btn small{font-size:.72rem;opacity:.7;font-variant-numeric:tabular-nums}
+  .seg-btn:hover{color:var(--text)}
+  .seg-btn[aria-checked="true"]{
+    background:var(--raised);color:var(--text);font-weight:600;
+    box-shadow:0 1px 2px rgba(0,0,0,.18),inset 0 0 0 1px var(--line-strong)
+  }
+  .seg-btn:focus-visible{outline:2px solid var(--md-outline);outline-offset:1px}
   .entry{padding:11px 12px;border-radius:10px}
   .entry-switch{min-height:32px}
   .role-row{padding:8px 10px;border-radius:10px;gap:10px}
@@ -2336,23 +2355,44 @@ function settingSwitch(label,field,checked,{value,css='setting-row',accessibleNa
 }
 
 function fontStepper(size) {
+  const presets = [[16,'标准'],[17,'稍大'],[18,'大']];
   return '<div class="setting-row"><span id="chat-font-label">聊天字号</span>'+
     '<div class="font-stepper" role="group" aria-labelledby="chat-font-label">'+
     iconButton('减小聊天字号','step-font','minus',{value:-1,css:'font-step-button',extra:'id="chat-font-smaller"'+(size===chatFont.min?' disabled':'')})+
     '<output for="chat-font-smaller chat-font-larger" aria-live="polite" aria-atomic="true">'+size+'</output>'+
     iconButton('增大聊天字号','step-font','plus',{value:1,css:'font-step-button',extra:'id="chat-font-larger"'+(size===chatFont.max?' disabled':'')})+
+    '</div>'+
+    '<div class="seg-group font-seg" role="radiogroup" aria-labelledby="chat-font-label">'+
+    presets.map(([px,label])=>'<button type="button" class="seg-btn" role="radio" aria-checked="'+(size===px)+'" data-action="set-font" data-value="'+px+'">'+label+' <small>'+px+'</small></button>').join('')+
     '</div></div>';
 }
 
-function stepChatFont(delta) {
-  const size = clampChatFont(state.settings.font+delta);
+function setChatFont(next) {
+  const size = clampChatFont(next);
   if (size===state.settings.font) return;
   state.settings.font = size;
   applySettings();
-  app.querySelector('.font-stepper output').value = size;
-  app.querySelector('#chat-font-smaller').disabled = size===chatFont.min;
-  app.querySelector('#chat-font-larger').disabled = size===chatFont.max;
+  const out = app.querySelector('.font-stepper output');
+  if (out) out.value = size;
+  const smaller = app.querySelector('#chat-font-smaller');
+  const larger = app.querySelector('#chat-font-larger');
+  if (smaller) smaller.disabled = size===chatFont.min;
+  if (larger) larger.disabled = size===chatFont.max;
+  for (const btn of app.querySelectorAll('.font-seg .seg-btn')) {
+    btn.setAttribute('aria-checked',String(Number(btn.dataset.value)===size));
+  }
   persist();
+}
+
+function stepChatFont(delta) {
+  setChatFont(state.settings.font+delta);
+}
+
+function settingSegmented(label,field,items,selected,css='setting-row') {
+  return '<div class="'+css+'"><span id="seg-'+field+'">'+esc(label)+'</span>'+
+    '<div class="seg-group" role="radiogroup" aria-labelledby="seg-'+field+'">'+
+    items.map(([val,text])=>'<button type="button" class="seg-btn" role="radio" aria-checked="'+(val===selected)+'" data-action="set-pref" data-field="'+esc(field)+'" data-value="'+esc(val)+'">'+esc(text)+'</button>').join('')+
+    '</div></div>';
 }
 
 function renderSettings() {
@@ -2360,10 +2400,13 @@ function renderSettings() {
   app.innerHTML = pageHeading('设置','偏好保存在当前浏览器。')+
     '<div class="settings"><section class="panel glass setting-card"><h2>'+icon('sun')+'外观</h2><p class="hint">切换配色和聊天文字大小。</p>'+
     settingSwitch('深色模式','theme',settings.theme==='dark')+fontStepper(settings.font)+
-    '<label class="setting-row desktop-nav-setting"><span>电脑导航</span><select data-setting="desktopNav">'+
-      options([['auto','自动'],['sidebar','侧栏'],['top','顶栏']],settings.desktopNav)+'</select></label></section>'+
+    '<label class="setting-row desktop-nav-setting desktop-nav-select"><span>电脑导航</span><select data-setting="desktopNav">'+
+      options([['auto','自动'],['sidebar','侧栏'],['top','顶栏']],settings.desktopNav)+'</select></label>'+
+    settingSegmented('电脑导航','desktopNav',[['auto','自动'],['sidebar','侧栏'],['top','顶栏']],settings.desktopNav,'setting-row desktop-nav-setting desktop-nav-seg')+
+    '</section>'+
     '<section class="panel glass setting-card"><h2>'+icon('chat')+'模拟回复</h2><p class="hint">使用预设台词与世界书关键词生成演示回复。</p>'+
-    '<label class="field">回复风格<select data-setting="model">'+options([['balanced','标准叙事'],['concise','简洁对白']],settings.model)+'</select></label>'+
+    '<label class="field setting-model-select">回复风格<select data-setting="model">'+options([['balanced','标准叙事'],['concise','简洁对白']],settings.model)+'</select></label>'+
+    settingSegmented('回复风格','model',[['balanced','标准叙事'],['concise','简洁对白']],settings.model,'setting-row setting-model-seg')+
     settingSwitch('按 Enter 发送','enter',settings.enter)+'</section>'+
     '<section class="panel glass setting-card"><h2>'+icon('download')+'本地数据</h2><p class="hint">导出当前浏览器中的对话、收藏、角色、世界书与偏好。</p><div class="button-row" style="margin-top:12px">'+button('导出数据','export-all',{glyph:'download'})+'</div></section></div>';
 }
@@ -2400,6 +2443,20 @@ document.addEventListener('click',event=>{
     recent:()=>openRecent(value),
     'fav-filter':showFavorites,
     'step-font':()=>stepChatFont(Number(value)),
+    'set-font':()=>setChatFont(Number(value)),
+    'set-pref':()=>{
+      const f = element.dataset.field;
+      if (!f || state.settings[f]===value) return;
+      state.settings[f] = value;
+      applySettings();
+      updateHeader();
+      for (const btn of app.querySelectorAll('[data-action=set-pref][data-field="'+f+'"]')) {
+        btn.setAttribute('aria-checked',String(btn.dataset.value===value));
+      }
+      const sel = app.querySelector('[data-setting="'+f+'"]');
+      if (sel) sel.value = value;
+      persist();
+    },
     filter:()=>{
       view.filter = value;
       for (const chip of document.querySelectorAll('[data-action=filter]')) chip.setAttribute('aria-pressed',String(chip.dataset.value===value));
