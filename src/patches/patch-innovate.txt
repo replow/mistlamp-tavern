@@ -1,0 +1,482 @@
+@@ OLD
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+@@ NEW
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div class="role-drawer-scrim" data-action="close-role-drawer" aria-hidden="true"></div>
+  <aside id="role-drawer" class="role-drawer glass" aria-labelledby="role-drawer-title" aria-hidden="true" inert></aside>
+  <div id="toast" role="status" aria-live="polite"></div>
+@@ OLD
+const homeFeatureIds = characters.slice(0,3).map(role=>role.id);
+@@ NEW
+const homeFeatureIds = characters.map(role=>role.id);
+const roleQuickPrompts = {
+  yan:['提灯跟上：「带路吧，边走边讲那座城。」','查看地图：「先把未干的墨迹指给我看。」','站在望台：「如果桥下的水声反了呢？」'],
+  xing:['戴上耳机：「把两段信号叠在一起放给我听。」','锁定坐标：「九分钟够了，我们直接去信号源。」','追问细节：「第二次信号里，声音和第一次完全一样吗？」'],
+  neon:['靠上吧台：「照旧，今天想听听纸条盒里的事。」','换个口味：「店长推荐一杯适合雨夜的吧。」','望向窗外：「上一位留下纸条的人，后来回来了吗？」'],
+  amber:['接过薄荷茶：「先看看今天刚开的那朵花吧。」','摊开掌心：「这颗种子，会开出什么样的花？」','坐在玻璃门旁：「今晚有人把愿望塞进花盆吗？」']
+};
+const roleDefaultBook = {yan:'mist',xing:'orbit',neon:'',amber:''};
+function promptsForRole(role) {
+  return roleQuickPrompts[role.id] || [
+    '走近打招呼：「你好，刚才的话我听见了。」',
+    '环顾四周：「能先说说这里发生了什么吗？」',
+    '顺着话头：「继续说吧，我在听。」'
+  ];
+}
+@@ OLD
+  if (kind==='role') {
+    const role = allCharacters().find(item=>item.id===value);
+    if (!role) return;
+    detail(role);
+    dialogReturn = input;
+  }
+@@ NEW
+  if (kind==='role') {
+    const role = allCharacters().find(item=>item.id===value);
+    if (!role) return;
+    inspectRole(role,input);
+  }
+@@ OLD
+  const guarded = () => stage.isConnected && view.page==='market' && !document.hidden &&
+    inView && !hovering && !focused() && !dialog.open && !drawerOpen();
+@@ NEW
+  const guarded = () => stage.isConnected && view.page==='market' && !document.hidden &&
+    inView && !hovering && !focused() && !dialog.open && !drawerOpen() && !roleDrawerOpen();
+@@ OLD
+function renderHomeFeature(animate=false) {
+  const role = characters.find(item=>item.id===view.featuredRole) || characters[0];
+  const stage = app.querySelector('.home-hero');
+  if (!stage) return;
+  const changed = stage.dataset.role && stage.dataset.role!==role.id;
+  const picture = stage.querySelector('.home-hero-art img');
+  picture.src = role.id==='yan' ? marketHeroArt : offlineArt[role.image];
+  stage.dataset.role = role.id;
+  stage.querySelector('.home-character-name').textContent = role.name;
+  stage.querySelector('.home-character-intro').textContent = role.intro;
+  stage.querySelector('.home-character-meta').innerHTML = avatar(role)+'<span>'+esc(role.title)+'</span>'+tags([role.genre]);
+  for (const action of stage.querySelectorAll('.home-hero-actions [data-action]')) action.dataset.value = role.id;
+  for (const thumb of stage.querySelectorAll('[data-action=home-feature]')) {
+    thumb.setAttribute('aria-pressed', String(thumb.dataset.value===role.id));
+  }
+  if (animate && changed && !homeCarouselMotionReduced()) {
+    const content = stage.querySelector('.home-feature-content');
+    content.animate?.([{opacity:.35},{opacity:1}],{duration:400,easing:'ease-out'});
+    picture.animate?.([{opacity:.4},{opacity:1}],{duration:400,easing:'ease-out'});
+  }
+}
+@@ NEW
+function renderHomeFeature(animate=false) {
+  const role = characters.find(item=>item.id===view.featuredRole) || characters[0];
+  const stage = app.querySelector('.home-hero');
+  if (!stage) return;
+  const changed = stage.dataset.role && stage.dataset.role!==role.id;
+  const picture = stage.querySelector('.home-hero-art img');
+  picture.src = role.id==='yan' ? marketHeroArt : offlineArt[role.image];
+  stage.dataset.role = role.id;
+  stage.querySelector('.home-character-name').textContent = role.name;
+  stage.querySelector('.home-character-intro').textContent = role.intro;
+  const author = marketAuthor(role);
+  stage.querySelector('.home-character-meta').innerHTML = avatar(role)+'<span>'+esc(role.title)+'</span>'+
+    (author?'<span class="home-meta-dot" aria-hidden="true">·</span><span>'+esc(author.name)+'</span>':'')+tags(role.tags || [role.genre]);
+  const audition = stage.querySelector('.home-audition');
+  if (audition) {
+    const prompts = promptsForRole(role);
+    audition.innerHTML =
+      '<div class="home-audition-head"><span class="home-audition-scene">'+icon('lamp')+'<span>开场试听 · '+esc(role.scene || role.name)+'</span></span>'+
+      '<span class="home-audition-hint">点选回应可直接开局</span></div>'+
+      (role.stage?'<p class="home-audition-stage">'+esc(role.stage)+'</p>':'')+
+      '<blockquote class="home-audition-line">“'+esc(role.first)+'”</blockquote>'+
+      '<div class="home-audition-prompts" role="group" aria-label="快捷开场回应">'+
+      prompts.map(line=>'<button type="button" class="home-prompt-chip" data-action="quick-prompt" data-role="'+esc(role.id)+'" data-prompt="'+esc(line)+'">'+
+        icon('send')+'<span>'+esc(line)+'</span></button>').join('')+
+      '</div>';
+  }
+  for (const action of stage.querySelectorAll('.home-hero-actions [data-action]')) action.dataset.value = role.id;
+  for (const thumb of stage.querySelectorAll('[data-action=home-feature]')) {
+    thumb.setAttribute('aria-pressed', String(thumb.dataset.value===role.id));
+  }
+  if (animate && changed && !homeCarouselMotionReduced()) {
+    const content = stage.querySelector('.home-feature-content');
+    content.animate?.([{opacity:.35,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:380,easing:'cubic-bezier(.2,.8,.2,1)'});
+    audition?.animate?.([{opacity:.35,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
+    picture.animate?.([{opacity:.4,transform:'scale(1.02)'},{opacity:1,transform:'none'}],{duration:460,easing:'ease-out'});
+  }
+}
+@@ OLD
+    '<div class="home-feature-copy"><span class="home-feature-tag">✦ 精选角色</span><div class="home-feature-content" aria-live="off"><h2 class="home-character-name"></h2><p class="home-character-intro"></p><div class="home-character-meta"></div></div>'+
+    '<div class="home-hero-actions">'+button('开始对话','open-chat',{style:'filled',glyph:'play'})+button('角色详情','detail',{style:'outlined',glyph:'info'})+'</div></div>'+
+    '<div class="home-thumbs" role="group" aria-label="切换精选角色">'+thumbs+'</div></div></section>'+
+@@ NEW
+    '<div class="home-feature-copy"><span class="home-feature-tag">✦ 精选角色</span><div class="home-feature-content" aria-live="off"><h2 class="home-character-name"></h2><p class="home-character-intro"></p><div class="home-character-meta"></div></div>'+
+    '<div class="home-audition" aria-label="角色开场白试玩"></div>'+
+    '<div class="home-hero-actions">'+button('开始对话','open-chat',{style:'filled',glyph:'play'})+button('检视档案','detail',{style:'outlined',glyph:'sidebar'})+'</div></div>'+
+    '<div class="home-thumbs" role="group" aria-label="切换精选角色">'+thumbs+'</div></div></section>'+
+@@ OLD
+  if (dialog.contains(trigger)) {
+    trigger.setAttribute('aria-pressed',String(!followed));
+    trigger.classList.toggle('tonal',!followed);
+    trigger.classList.toggle('outlined',followed);
+    trigger.innerHTML = icon(followed?'plus':'check')+(followed?'关注作者':'已关注');
+  }
+@@ NEW
+  if (dialog.contains(trigger) || roleDrawer?.contains(trigger)) {
+    trigger.setAttribute('aria-pressed',String(!followed));
+    trigger.classList.toggle('tonal',!followed);
+    trigger.classList.toggle('outlined',followed);
+    trigger.innerHTML = icon(followed?'plus':'check')+(followed?'关注作者':'已关注');
+  }
+@@ OLD
+function toggleFavorite(character) {
+  const had = state.favorites.includes(character.id);
+  state.favorites = had ? state.favorites.filter(key=>key!==character.id) : [...state.favorites,character.id];
+  persist();
+  if (view.page==='market') renderMarketItems();
+  if (view.page==='roles') render();
+  if (dialog.open) detail(character);
+  const candidateRoot = dialog.open ? dialog : app;
+  const updated = [...candidateRoot.querySelectorAll('[data-action=favorite]')].find(node=>node.dataset.value===character.id);
+  updated?.focus({preventScroll:true});
+  if (!had) popHeart(document,character.id);
+  notify((had?'已取消收藏':'已加入收藏')+' · '+character.name);
+}
+@@ NEW
+function toggleFavorite(character) {
+  const had = state.favorites.includes(character.id);
+  state.favorites = had ? state.favorites.filter(key=>key!==character.id) : [...state.favorites,character.id];
+  persist();
+  if (view.page==='market') renderMarketItems();
+  if (view.page==='roles') render();
+  if (dialog.open) detail(character);
+  if (roleDrawerOpen() && roleDrawerId===character.id) renderRoleDrawer(character);
+  const candidateRoot = dialog.open ? dialog : roleDrawerOpen() ? roleDrawer : app;
+  const updated = [...candidateRoot.querySelectorAll('[data-action=favorite]')].find(node=>node.dataset.value===character.id);
+  updated?.focus({preventScroll:true});
+  if (!had) popHeart(document,character.id);
+  notify((had?'已取消收藏':'已加入收藏')+' · '+character.name);
+}
+@@ OLD
+function openChat(character,forceNew=false) {
+  let session = !forceNew && state.sessions.find(item=>item.character===character.id);
+  if (!session) {
+    session = { id:id(),character:character.id,name:character.scene || character.name,scene:'default',book:'',messages:[introMessage(character)] };
+    if (weeklyRankingEnabled && weeklyRoles.has(character.id)) session.weeklyFirstTurn = true;
+    state.sessions.unshift(session);
+  }
+  state.sessionId = session.id;
+  markRecent(session);
+  if (dialog.open) closeModal();
+  persist();
+  go('chat');
+}
+@@ NEW
+const roleDrawer = document.querySelector('#role-drawer');
+let roleDrawerId = '';
+let roleDrawerReturn = null;
+let roleDrawerScene = 'default';
+let roleDrawerBook = '';
+
+function roleDrawerOpen() {
+  return document.documentElement.classList.contains('role-drawer-open');
+}
+
+function syncCardInspectHighlight() {
+  const activeId = roleDrawerOpen() ? roleDrawerId : '';
+  for (const cardEl of document.querySelectorAll('.character-card, .home-rank-card')) {
+    const idVal = cardEl.dataset.value || cardEl.querySelector('[data-action=detail]')?.dataset.value;
+    cardEl.toggleAttribute('data-inspecting',Boolean(activeId && idVal===activeId));
+  }
+}
+
+function renderRoleDrawer(character) {
+  if (!roleDrawer || !character) return;
+  const saved = state.favorites.includes(character.id);
+  const authorKey = marketAuthorId(character);
+  const author = marketAuthor(character);
+  const followed = authorKey && state.followedAuthors.includes(authorKey);
+  const sessions = state.sessions.filter(item=>item.character===character.id);
+  const prompts = promptsForRole(character);
+  const attribution = author ? '<div class="drawer-author"><span>作者 · <strong>'+esc(author.name)+'</strong></span>'+
+    button(followed?'已关注':'关注作者','toggle-author-follow',{
+      value:authorKey,glyph:followed?'check':'plus',style:followed?'tonal':'outlined',
+      extra:'aria-label="'+esc('关注作者 '+author.name)+'" aria-pressed="'+followed+'"'
+    })+'</div>' : '';
+  const historyHtml = sessions.length
+    ? '<div class="drawer-section"><div class="drawer-sec-head"><span>已有对话（'+sessions.length+'）</span>'+
+      '<button type="button" class="button text drawer-new-btn" data-action="drawer-start-chat" data-value="'+esc(character.id)+'" data-force="1">'+icon('plus')+'新开一段</button></div>'+
+      '<div class="drawer-sessions">'+sessions.slice(0,3).map(item=>{
+        const turns = item.messages.filter(m=>m.role==='user').length;
+        return '<button type="button" class="drawer-session-row" data-action="recent" data-value="'+esc(item.id)+'">'+
+          icon('chat')+'<span><strong>'+esc(item.name)+'</strong><small>'+(turns?'已聊 '+turns+' 回合':'尚未开口')+'</small></span><span class="drawer-session-go">继续 ›</span></button>';
+      }).join('')+'</div></div>'
+    : '';
+  roleDrawer.innerHTML =
+    '<header class="role-drawer-head"><div class="role-drawer-eyebrow">'+icon('sidebar')+'<span>角色档案检视</span></div>'+
+      '<div class="role-drawer-head-actions">'+
+      iconButton((saved?'取消收藏':'收藏')+' '+character.name,'favorite','heart',{value:character.id,css:'fav',extra:'aria-pressed="'+saved+'"'})+
+      iconButton('关闭检视栏','close-role-drawer','close',{css:'drawer-close-btn'})+'</div></header>'+
+    '<div class="role-drawer-body">'+
+      '<div class="role-drawer-cover">'+portrait(character)+'<div class="role-drawer-cover-shade"></div>'+
+        '<div class="role-drawer-title-block"><h2 id="role-drawer-title" tabindex="-1">'+esc(character.name)+'</h2><p>'+esc(character.title)+'</p>'+tags(character.tags || [character.genre])+'</div></div>'+
+      attribution+
+      '<div class="drawer-section"><div class="drawer-sec-head"><span>人物设定</span></div><p class="drawer-bio">'+esc(character.bio || character.intro)+'</p></div>'+
+      '<div class="drawer-section"><div class="drawer-sec-head"><span>开场 · '+esc(character.scene || '默认场景')+'</span></div>'+
+        '<div class="detail-opening drawer-opening">'+(character.stage?'<p class="stage">'+esc(character.stage)+'</p>':'')+'<p>“'+esc(character.first)+'”</p></div>'+
+        '<div class="drawer-prompts-label">以这句话直接破冰开聊：</div>'+
+        '<div class="drawer-prompts">'+prompts.map(line=>
+          '<button type="button" class="drawer-prompt-btn" data-action="quick-prompt" data-role="'+esc(character.id)+'" data-prompt="'+esc(line)+'">'+icon('send')+'<span>'+esc(line)+'</span></button>'
+        ).join('')+'</div></div>'+
+      '<div class="drawer-section drawer-setup"><div class="drawer-sec-head"><span>开局布置</span><small>新对话将应用以下场景与世界书</small></div>'+
+        '<div class="drawer-setup-grid">'+
+          '<label class="field">开场场景<select id="drawer-scene-select">'+options(sceneOptions.map(s=>[s.id,s.id==='default'?(character.scene || s.name):s.name]),roleDrawerScene)+'</select></label>'+
+          '<label class="field">挂载世界书<select id="drawer-book-select">'+options([['','不挂载'],...state.books.map(b=>[b.id,b.name])],roleDrawerBook)+'</select></label>'+
+        '</div></div>'+
+      historyHtml+
+    '</div>'+
+    '<footer class="role-drawer-foot">'+
+      (character.id && state.custom.some(c=>c.id===character.id) ? button('编辑角色','edit-role',{value:character.id,glyph:'edit',style:'outlined'}) : button('导出角色卡','export-role',{value:character.id,glyph:'download',style:'outlined'}))+
+      button(sessions.length?'继续上次对话':'开始对话','drawer-start-chat',{value:character.id,style:'filled',glyph:'chat'})+
+    '</footer>';
+}
+
+function inspectRole(character,triggerEl=document.activeElement) {
+  if (!character) return;
+  const wasOpen = roleDrawerOpen();
+  if (!wasOpen) roleDrawerReturn = triggerEl;
+  if (roleDrawerId!==character.id) {
+    roleDrawerId = character.id;
+    roleDrawerScene = 'default';
+    const preferredBook = roleDefaultBook[character.id] || '';
+    roleDrawerBook = state.books.some(b=>b.id===preferredBook) ? preferredBook : '';
+  }
+  renderRoleDrawer(character);
+  document.documentElement.classList.add('role-drawer-open');
+  roleDrawer.removeAttribute('aria-hidden');
+  roleDrawer.inert = false;
+  syncCardInspectHighlight();
+  roleDrawer.querySelector('#role-drawer-title')?.focus({preventScroll:true});
+}
+
+function closeRoleDrawer(restoreFocus=false) {
+  if (!roleDrawerOpen()) return;
+  document.documentElement.classList.remove('role-drawer-open');
+  roleDrawer.setAttribute('aria-hidden','true');
+  roleDrawer.inert = true;
+  syncCardInspectHighlight();
+  if (restoreFocus && roleDrawerReturn?.isConnected) roleDrawerReturn.focus({preventScroll:true});
+}
+
+function openChat(character,forceNew=false,{scene='default',book,firstPrompt=''}={}) {
+  const defaultBook = book!==undefined ? book : (roleDefaultBook[character.id] && state.books.some(b=>b.id===roleDefaultBook[character.id]) ? roleDefaultBook[character.id] : '');
+  let session = !forceNew && !firstPrompt && state.sessions.find(item=>item.character===character.id);
+  if (!session) {
+    session = {
+      id:id(),character:character.id,name:character.scene || character.name,
+      scene:scene || 'default',book:defaultBook,messages:[introMessage(character)]
+    };
+    if (weeklyRankingEnabled && weeklyRoles.has(character.id)) session.weeklyFirstTurn = true;
+    state.sessions.unshift(session);
+  } else if (scene && scene!=='default') {
+    session.scene = scene;
+  }
+  state.sessionId = session.id;
+  markRecent(session);
+  if (dialog.open) closeModal();
+  if (roleDrawerOpen()) closeRoleDrawer(false);
+  if (firstPrompt) {
+    const cleanPrompt = (firstPrompt.match(/「([^」]+)」/) || [])[1]?.trim() || firstPrompt.trim();
+    if (session.weeklyFirstTurn===true && !session.messages.some(m=>m.role==='user')) {
+      delete session.weeklyFirstTurn;
+      void recordWeeklyConversation(character.id);
+    }
+    session.messages.push({role:'user',text:cleanPrompt});
+    persist();
+    go('chat');
+    reply(session);
+    return;
+  }
+  persist();
+  go('chat');
+}
+@@ OLD
+  if (view.page===page) { render(); return; }
+
+  finishPageSlide();
+@@ NEW
+  if (roleDrawerOpen()) closeRoleDrawer(false);
+  if (view.page===page) { render(); return; }
+
+  finishPageSlide();
+@@ OLD
+    detail:()=>detail(characterOf(value)),
+    favorite:()=>toggleFavorite(characterOf(value)),
+    'toggle-author-follow':()=>toggleAuthorFollow(value,element),
+    'open-chat':()=>openChat(characterOf(value)),
+    'new-chat':()=>openChat(characterOf(value),true),
+@@ NEW
+    detail:()=>inspectRole(characterOf(value),element),
+    'close-role-drawer':()=>closeRoleDrawer(true),
+    'drawer-start-chat':()=>{
+      const role = characterOf(value);
+      const force = element.dataset.force==='1';
+      openChat(role,force,{scene:roleDrawerScene,book:roleDrawerBook});
+    },
+    'quick-prompt':()=>{
+      const role = characterOf(element.dataset.role || value);
+      const promptText = element.dataset.prompt || '';
+      const useDrawerCfg = roleDrawerOpen() && roleDrawerId===role.id;
+      openChat(role,true,{
+        scene:useDrawerCfg ? roleDrawerScene : 'default',
+        book:useDrawerCfg ? roleDrawerBook : undefined,
+        firstPrompt:promptText
+      });
+    },
+    favorite:()=>toggleFavorite(characterOf(value)),
+    'toggle-author-follow':()=>toggleAuthorFollow(value,element),
+    'open-chat':()=>openChat(characterOf(value)),
+    'new-chat':()=>openChat(characterOf(value),true),
+@@ OLD
+  if (target.id==='sort') { view.sort=target.value;renderMarketItems();playCardsIn(); }
+@@ NEW
+  if (target.id==='sort') { view.sort=target.value;renderMarketItems();playCardsIn(); }
+  if (target.id==='drawer-scene-select') { roleDrawerScene = target.value; return; }
+  if (target.id==='drawer-book-select') { roleDrawerBook = target.value; return; }
+@@ OLD
+  if (event.key==='Escape' && drawerOpen() && !dialog.open) { closeDrawer(true); return; }
+@@ NEW
+  if (event.key==='Escape' && roleDrawerOpen() && !dialog.open) { event.preventDefault(); closeRoleDrawer(true); return; }
+  if (event.key==='Escape' && drawerOpen() && !dialog.open) { closeDrawer(true); return; }
+@@ OLD
+.home-thumbs{grid-column:1/-1;justify-self:end;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:min(100%,440px);gap:8px}
+@@ NEW
+.home-thumbs{grid-column:1/-1;justify-self:end;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,520px);gap:8px}
+@@ OLD
+</style>
+</head>
+@@ NEW
+/* ===== Market Innovations: Stage Audition & Slide-Over Role Inspector ===== */
+.home-meta-dot{opacity:.55}
+.home-audition{
+  margin-top:14px;padding:12px 14px;max-width:36rem;
+  border-radius:14px;border:1px solid rgba(240,216,173,.22);
+  background:linear-gradient(145deg,rgba(20,21,29,.82),rgba(14,15,22,.68));
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
+  box-shadow:0 12px 32px -14px rgba(0,0,0,.55)
+}
+.home-audition-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:.75rem}
+.home-audition-scene{display:inline-flex;align-items:center;gap:5px;color:#f0d8ad;font-weight:650}
+.home-audition-scene .icon{width:14px;height:14px}
+.home-audition-hint{color:#b9b6c3;font-size:.71rem}
+.home-audition-stage{margin:0 0 4px;color:#c9c5d3;font-size:.8rem;font-style:italic;line-height:1.45}
+.home-audition-line{margin:0;color:#faf7f0;font-size:.88rem;line-height:1.55;font-weight:500}
+.home-audition-prompts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.home-prompt-chip{
+  display:inline-flex;align-items:center;gap:6px;max-width:100%;
+  padding:5px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.07);color:#f3efe6;font-size:.76rem;line-height:1.35;
+  text-align:left;cursor:pointer;transition:background-color .16s,border-color .16s,transform .16s
+}
+.home-prompt-chip .icon{width:12px;height:12px;flex:none;color:#f0d8ad}
+.home-prompt-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-prompt-chip:hover{background:rgba(240,216,173,.18);border-color:#f0d8ad;transform:translateY(-1px)}
+.home-prompt-chip:focus-visible{outline:2px solid #f0d8ad;outline-offset:2px}
+
+/* Slide-over Role Inspector Drawer */
+.role-drawer-scrim{
+  position:fixed;inset:0;z-index:48;background:rgba(6,7,11,.42);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .28s var(--ease-out),visibility .28s
+}
+.role-drawer{
+  position:fixed;top:0;right:0;bottom:0;z-index:49;
+  width:min(430px,92vw);display:flex;flex-direction:column;
+  background:var(--raised);color:var(--text);
+  border-left:1px solid var(--line-strong);
+  box-shadow:-20px 0 60px rgba(0,0,0,.42);
+  transform:translateX(104%);visibility:hidden;
+  transition:transform .32s cubic-bezier(.22,1,.36,1),visibility .32s
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .role-drawer{
+    background:color-mix(in srgb,var(--raised) 86%,transparent);
+    -webkit-backdrop-filter:blur(24px) saturate(1.3);backdrop-filter:blur(24px) saturate(1.3)
+  }
+}
+:root.role-drawer-open .role-drawer{transform:none;visibility:visible}
+:root.role-drawer-open .role-drawer-scrim{opacity:1;visibility:visible;pointer-events:auto}
+@media (width > 1180px){
+  /* On wide desktop, let users click other cards directly without a blocking backdrop */
+  :root.role-drawer-open .role-drawer-scrim{background:transparent;pointer-events:none}
+}
+.character-card[data-inspecting],.home-rank-card[data-inspecting]{
+  border-color:#e6cb9b!important;box-shadow:0 0 0 2px rgba(230,203,155,.35)
+}
+.role-drawer-head{
+  flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 12px 10px 16px;border-bottom:1px solid var(--line)
+}
+.role-drawer-eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:.78rem;font-weight:650;color:var(--muted);letter-spacing:.04em}
+.role-drawer-eyebrow .icon{width:15px;height:15px}
+.role-drawer-head-actions{display:flex;align-items:center;gap:4px}
+.role-drawer-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 16px 20px;display:flex;flex-direction:column;gap:14px;scrollbar-width:thin}
+.role-drawer-cover{position:relative;aspect-ratio:1.75;border-radius:12px;overflow:hidden;background:var(--soft);flex:none}
+.role-drawer-cover .portrait{width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.role-drawer-cover-shade{position:absolute;inset:0;background:linear-gradient(0deg,rgba(12,13,18,.92) 4%,rgba(12,13,18,.28) 55%,transparent)}
+.role-drawer-title-block{position:absolute;inset:auto 14px 12px;color:#faf8f4}
+.role-drawer-title-block h2{font-size:1.35rem;line-height:1.2;margin:0 0 3px;outline:none}
+.role-drawer-title-block p{margin:0 0 7px;font-size:.82rem;color:#d8d5df}
+.role-drawer-title-block .tag{background:rgba(255,255,255,.15);color:#f5e6cc}
+.drawer-author{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:8px 11px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-size:.83rem
+}
+.drawer-section{display:flex;flex-direction:column;gap:7px}
+.drawer-sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.78rem;font-weight:700;color:var(--muted);letter-spacing:.03em}
+.drawer-sec-head small{font-weight:400;font-size:.73rem}
+.drawer-bio{margin:0;font-size:.875rem;line-height:1.6;color:var(--text)}
+.drawer-opening{margin:0;padding:11px 12px}
+.drawer-opening p:last-child{margin-top:4px;line-height:1.55}
+.drawer-prompts-label{font-size:.75rem;color:var(--muted);margin-top:2px}
+.drawer-prompts{display:grid;gap:6px}
+.drawer-prompt-btn{
+  display:flex;align-items:center;gap:8px;width:100%;padding:7px 10px;
+  border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--text);
+  font-size:.8rem;line-height:1.4;text-align:left;cursor:pointer;
+  transition:border-color .15s,background-color .15s,transform .15s
+}
+.drawer-prompt-btn .icon{width:13px;height:13px;flex:none;color:var(--muted)}
+.drawer-prompt-btn:hover{border-color:var(--line-strong);background:var(--active);transform:translateX(2px)}
+.drawer-setup-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.drawer-setup-grid .field{margin:0;font-size:.8rem}
+.drawer-new-btn.button{min-height:26px;padding:2px 7px;font-size:.75rem}
+.drawer-sessions{display:grid;gap:6px}
+.drawer-session-row{
+  display:flex;align-items:center;gap:9px;width:100%;padding:8px 10px;
+  border-radius:9px;border:1px solid var(--line);background:var(--soft);color:var(--text);
+  text-align:left;cursor:pointer;transition:border-color .15s,background-color .15s
+}
+.drawer-session-row:hover{border-color:var(--line-strong);background:var(--active)}
+.drawer-session-row .icon{width:15px;height:15px;color:var(--muted);flex:none}
+.drawer-session-row span{min-width:0}
+.drawer-session-row strong,.drawer-session-row small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drawer-session-row strong{font-size:.83rem}
+.drawer-session-row small{font-size:.72rem;color:var(--muted)}
+.drawer-session-go{margin-left:auto;font-size:.76rem;color:var(--muted);flex:none}
+.role-drawer-foot{
+  flex:none;display:flex;align-items:center;gap:8px;
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));
+  border-top:1px solid var(--line);background:var(--raised)
+}
+.role-drawer-foot .button.filled{flex:1}
+@media (width <= 720px){
+  .home-audition{padding:10px 12px}
+  .home-audition-hint{display:none}
+  .home-thumbs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .role-drawer{width:100%;border-left:0}
+  .drawer-setup-grid{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  .role-drawer,.role-drawer-scrim,.home-prompt-chip,.drawer-prompt-btn{transition:none!important}
+}
+</style>
+</head>

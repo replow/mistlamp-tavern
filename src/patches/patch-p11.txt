@@ -1,0 +1,124 @@
+@@ OLD
+  retry:'<path d="M20 10a8 8 0 1 0-1.9 7.6M20 4v6h-6"/>',
+@@ NEW
+  retry:'<path d="M20 10a8 8 0 1 0-1.9 7.6M20 4v6h-6"/>',
+  copy:'<rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4H6a2 2 0 0 0-2 2v7.5A1.5 1.5 0 0 0 5.5 15"/>',
+@@ OLD
+  target.innerHTML = '<div class="date">'+esc(sceneName)+'</div>'+
+    session.messages.map(message=>'<article class="message '+message.role+'" aria-label="'+(message.role==='user'?'你':esc(character.name))+'">'+
+      (message.role==='assistant'?avatar(character):'')+'<div class="bubble">'+(message.stage?'<p class="stage">'+esc(message.stage)+'</p>':'')+'<p>'+esc(message.text)+'</p>'+
+      (message.matches?.length?'<p class="lore-match">世界书 · '+message.matches.map(esc).join('、')+'</p>':'')+'</div></article>').join('')+
+@@ NEW
+  const lastAssistant = session.messages.length && session.messages.at(-1)?.role==='assistant' ? session.messages.length-1 : -1;
+  target.innerHTML = '<div class="date">'+esc(sceneName)+'</div>'+
+    session.messages.map((message,index)=>'<article class="message '+message.role+'" aria-label="'+(message.role==='user'?'你':esc(character.name))+'">'+
+      (message.role==='assistant'?avatar(character):'')+'<div class="bubble">'+(message.stage?'<p class="stage">'+esc(message.stage)+'</p>':'')+'<p>'+esc(message.text)+'</p>'+
+      (message.matches?.length?'<p class="lore-match">世界书 · '+message.matches.map(esc).join('、')+'</p>':'')+
+      '<div class="msg-tools" role="group" aria-label="消息操作">'+
+        iconButton('复制这条消息','msg-copy','copy',{value:String(index)})+
+        (message.role==='assistant' && index===lastAssistant && !thinking ? iconButton('重新生成这条回复','msg-retry','retry',{value:String(index)}) : '')+
+      '</div>'+
+      '</div></article>').join('')+
+@@ OLD
+    continue:()=>reply(getSession()),
+    regenerate:()=>reply(getSession(),1),
+@@ NEW
+    continue:()=>reply(getSession()),
+    regenerate:()=>reply(getSession(),1),
+    'msg-copy':()=>{
+      const session = getSession();
+      const message = session?.messages?.[Number(value)];
+      if (!message) return;
+      const text = (message.role==='assistant' && message.stage)
+        ? message.stage+'\n'+message.text : message.text;
+      copyText(text).then(ok=>{
+        if (ok) { notify('已复制这条消息'); return; }
+        const bubble = element.closest('.message')?.querySelector('.bubble');
+        if (bubble && selectNodeText(bubble)) {
+          const mac = /Mac|iPhone|iPad/i.test(navigator.platform||'');
+          notify('已选中文字，按 '+(mac?'⌘C':'Ctrl+C')+' 复制');
+        } else {
+          notify('复制失败，请手动选择文字');
+        }
+      });
+    },
+    'msg-retry':()=>{
+      const session = getSession();
+      const index = Number(value);
+      if (!session || index!==session.messages.length-1 || session.messages.at(-1)?.role!=='assistant') return;
+      reply(session,1);
+    },
+@@ OLD
+@media (prefers-reduced-motion:reduce){
+  .split-resizer,.split-resizer::before{transition:none}
+}
+</style>
+</head>
+@@ NEW
+@media (prefers-reduced-motion:reduce){
+  .split-resizer,.split-resizer::before{transition:none}
+}
+
+/* ===== P1-1: per-message hover toolbar (desktop pointers only) ===== */
+.bubble{position:relative}
+.msg-tools{
+  position:absolute;z-index:3;top:-13px;inset-inline-end:8px;
+  display:none;align-items:center;gap:2px;padding:2px;
+  border:1px solid var(--line);border-radius:8px;
+  background:var(--raised);box-shadow:0 6px 18px rgba(0,0,0,.28)
+}
+.msg-tools .icon-button{
+  width:24px;height:24px;border-radius:6px;color:var(--muted);
+  --md-pressed-radius:5px
+}
+.msg-tools .icon-button .icon{width:14px;height:14px}
+.msg-tools .icon-button:hover{color:var(--text);background:var(--soft)}
+@media (hover:hover) and (pointer:fine){
+  .msg-tools{display:flex;opacity:0;pointer-events:none;transition:opacity .14s ease}
+  .message:hover .msg-tools,
+  .message:focus-within .msg-tools{opacity:1;pointer-events:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  .msg-tools{transition:none}
+}
+</style>
+</head>
+@@ OLD
+function renderMessages(session) {
+@@ NEW
+function copyText(text) {
+  const value = String(text ?? '');
+  if (!value) return Promise.resolve(false);
+  if (navigator.clipboard?.writeText) {
+    return navigator.clipboard.writeText(value).then(()=>true,()=>legacyCopy(value));
+  }
+  return Promise.resolve(legacyCopy(value));
+}
+
+function legacyCopy(value) {
+  try {
+    const area = document.createElement('textarea');
+    area.value = value;
+    area.setAttribute('readonly','');
+    area.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0';
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return ok;
+  } catch { return false; }
+}
+
+// Last resort: select the bubble text so a plain ⌘C / Ctrl+C still works.
+function selectNodeText(node) {
+  try {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    return true;
+  } catch { return false; }
+}
+
+function renderMessages(session) {

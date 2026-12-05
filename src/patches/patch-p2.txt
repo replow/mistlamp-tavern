@@ -1,0 +1,137 @@
+@@ OLD
+    '<div class="split"><aside class="panel glass"><div class="panel-top"><h2>世界书列表</h2></div><div class="session-stack">'+(links || '<p class="hint">还没有世界书</p>')+'</div></aside>'+panel+'</div>';
+}
+@@ NEW
+    '<div class="split"><aside class="panel glass"><div class="panel-top"><h2>世界书列表</h2></div><div class="session-stack">'+(links || '<p class="hint">还没有世界书</p>')+'</div></aside>'+
+    '<div class="split-resizer" role="separator" tabindex="0" aria-orientation="vertical" aria-label="调整世界书列表宽度" aria-valuemin="200" aria-valuemax="560" aria-valuenow="240" title="拖动调整宽度 · 双击复位"></div>'+
+    panel+'</div>';
+  applyWorldSplit(readWorldSplit());
+  bindWorldSplit();
+}
+
+const worldSplitKey = 'mistlamp.worldSplit';
+
+function readWorldSplit() {
+  try {
+    const value = Number(localStorage.getItem(worldSplitKey));
+    return Number.isFinite(value) && value >= 200 && value <= 560 ? Math.round(value) : 0;
+  } catch { return 0; }
+}
+
+function applyWorldSplit(px) {
+  const split = app.querySelector('.split');
+  if (!split || !px) return;
+  split.style.setProperty('--split-w', px+'px');
+  split.querySelector('.split-resizer')?.setAttribute('aria-valuenow', String(px));
+}
+
+function bindWorldSplit() {
+  const split = app.querySelector('.split');
+  const handle = split?.querySelector('.split-resizer');
+  if (!split || !handle) return;
+  const list = split.firstElementChild;
+  let dragging = false, startX = 0, startWidth = 0;
+
+  const clampWidth = width => Math.max(200, Math.min(560, Math.round(width)));
+  const setWidth = width => {
+    const next = clampWidth(width);
+    split.style.setProperty('--split-w', next+'px');
+    handle.setAttribute('aria-valuenow', String(next));
+    return next;
+  };
+  const remember = width => {
+    try { localStorage.setItem(worldSplitKey, String(clampWidth(width))); } catch {}
+  };
+  const reset = () => {
+    split.style.removeProperty('--split-w');
+    try { localStorage.removeItem(worldSplitKey); } catch {}
+    handle.setAttribute('aria-valuenow', String(Math.round(list.getBoundingClientRect().width)));
+  };
+
+  handle.addEventListener('pointerdown', event=>{
+    if (!event.isPrimary || event.button !== 0) return;
+    dragging = true;
+    startX = event.clientX;
+    startWidth = list.getBoundingClientRect().width;
+    split.classList.add('is-resizing');
+    try { handle.setPointerCapture(event.pointerId); } catch {}
+    event.preventDefault();
+  });
+  handle.addEventListener('pointermove', event=>{
+    if (!dragging) return;
+    setWidth(startWidth + (event.clientX - startX));
+  });
+  const finish = event => {
+    if (!dragging) return;
+    dragging = false;
+    split.classList.remove('is-resizing');
+    if (event?.pointerId !== undefined) { try { handle.releasePointerCapture(event.pointerId); } catch {} }
+    remember(list.getBoundingClientRect().width);
+  };
+  handle.addEventListener('pointerup', finish);
+  handle.addEventListener('pointercancel', finish);
+  handle.addEventListener('lostpointercapture', finish);
+  handle.addEventListener('dblclick', reset);
+  handle.addEventListener('keydown', event=>{
+    const current = list.getBoundingClientRect().width;
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      remember(setWidth(current + (event.key === 'ArrowRight' ? 16 : -16)));
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      reset();
+    }
+  });
+}
+@@ OLD
+@media (prefers-reduced-motion:reduce){
+  .edit-panel,.edit-panel-scrim{transition:none!important}
+}
+@media (width <= 960px){
+  .edit-panel,.edit-panel-scrim{display:none!important}
+}
+</style>
+</head>
+@@ NEW
+@media (prefers-reduced-motion:reduce){
+  .edit-panel,.edit-panel-scrim{transition:none!important}
+}
+@media (width <= 960px){
+  .edit-panel,.edit-panel-scrim{display:none!important}
+}
+
+/* ===== P2 polish: denser catalog on very wide screens · draggable world-book column ===== */
+@media (min-width:1600px){
+  .character-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media (min-width:2100px){
+  .character-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media (width > 720px){
+  .split{grid-template-columns:var(--split-w,240px) 9px minmax(0,1fr);gap:0 6px;position:relative}
+}
+@media (width > 1080px){
+  .split{--split-w:clamp(240px,17vw,355px)}
+}
+.split-resizer{
+  position:relative;align-self:stretch;min-height:100%;width:9px;margin:0 -3px;
+  cursor:col-resize;touch-action:none;border-radius:6px;background:transparent;
+  transition:background-color .15s ease
+}
+.split-resizer::before{
+  content:"";position:absolute;top:8px;bottom:8px;left:50%;width:2px;margin-left:-1px;
+  border-radius:2px;background:var(--line-strong);opacity:.5;transition:opacity .15s ease,background-color .15s ease
+}
+.split-resizer:hover::before,.split.is-resizing .split-resizer::before{opacity:1;background:var(--text)}
+.split-resizer:focus-visible{outline:2px solid var(--md-outline);outline-offset:2px}
+.split-resizer:focus-visible::before{opacity:1;background:var(--text)}
+.split.is-resizing{cursor:col-resize;user-select:none;-webkit-user-select:none}
+.split.is-resizing .panel{pointer-events:none}
+@media (max-width:720px){
+  .split-resizer{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .split-resizer,.split-resizer::before{transition:none}
+}
+</style>
+</head>

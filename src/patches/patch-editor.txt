@@ -1,0 +1,222 @@
+@@ OLD
+  <aside id="role-drawer" class="role-drawer glass" aria-labelledby="role-drawer-title" aria-hidden="true" inert></aside>
+@@ NEW
+  <aside id="role-drawer" class="role-drawer glass" aria-labelledby="role-drawer-title" aria-hidden="true" inert></aside>
+  <div class="edit-panel-scrim" data-action="close-edit-panel" aria-hidden="true"></div>
+  <aside id="edit-panel" class="edit-panel" role="dialog" aria-modal="false" aria-labelledby="edit-panel-title" aria-hidden="true" inert></aside>
+@@ OLD
+@media (prefers-reduced-motion:reduce){
+  .role-drawer,.role-drawer-scrim,.home-prompt-chip,.drawer-prompt-btn{transition:none!important}
+}
+</style>
+</head>
+@@ NEW
+@media (prefers-reduced-motion:reduce){
+  .role-drawer,.role-drawer-scrim,.home-prompt-chip,.drawer-prompt-btn{transition:none!important}
+}
+
+/* ===== Desktop edit panel: forms slide in from the right instead of a centered modal ===== */
+.edit-panel-scrim{
+  position:fixed;inset:0;z-index:53;background:rgba(6,7,11,.38);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .24s var(--ease-out),visibility .24s
+}
+.edit-panel{
+  position:fixed;top:0;right:0;bottom:0;z-index:54;
+  width:min(468px,94vw);display:flex;flex-direction:column;
+  background:var(--raised);color:var(--text);
+  border-left:1px solid var(--line-strong);
+  box-shadow:-24px 0 70px rgba(0,0,0,.44);
+  transform:translateX(104%);visibility:hidden;
+  transition:transform .3s cubic-bezier(.22,1,.36,1),visibility .3s
+}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .edit-panel{
+    background:color-mix(in srgb,var(--raised) 92%,transparent);
+    -webkit-backdrop-filter:blur(26px) saturate(1.25);backdrop-filter:blur(26px) saturate(1.25)
+  }
+}
+:root.edit-panel-open .edit-panel{transform:none;visibility:visible}
+:root.edit-panel-open .edit-panel-scrim{opacity:1;visibility:visible;pointer-events:auto}
+.edit-panel-head{
+  flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:12px 12px 12px 18px;border-bottom:1px solid var(--line)
+}
+.edit-panel-head h2{font-size:1.02rem;font-weight:650;letter-spacing:.01em;outline:none}
+.edit-panel-close.icon-button{width:32px;height:32px;border-radius:8px;color:var(--muted)}
+.edit-panel-close.icon-button .icon{width:17px;height:17px}
+.edit-panel-close.icon-button:hover{color:var(--text);background:var(--soft)}
+.edit-panel-body{
+  flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px));scrollbar-width:thin
+}
+.edit-panel-body .form-grid{gap:14px}
+.edit-panel-body .form-grid textarea{min-height:118px}
+.edit-panel-body .dialog-actions{
+  position:sticky;bottom:-1px;z-index:1;margin-top:18px;
+  padding-block:12px 2px;background:linear-gradient(180deg,transparent,var(--raised) 26%);
+  justify-content:flex-end
+}
+@media (prefers-reduced-motion:reduce){
+  .edit-panel,.edit-panel-scrim{transition:none!important}
+}
+@media (width <= 960px){
+  .edit-panel,.edit-panel-scrim{display:none!important}
+}
+</style>
+</head>
+@@ OLD
+function openChat(character,forceNew=false,{scene='default',book,firstPrompt=''}={}) {
+@@ NEW
+const editPanel = document.querySelector('#edit-panel');
+let editPanelReturn = null;
+const editPanelOpen = () => document.documentElement.classList.contains('edit-panel-open');
+const desktopSurfaceQuery = matchMedia('(width > 960px)');
+
+function openEditPanel(title, body) {
+  if (!editPanel) return;
+  if (roleDrawerOpen()) closeRoleDrawer(false);
+  if (!editPanelOpen()) editPanelReturn = document.activeElement;
+  editPanel.innerHTML =
+    '<header class="edit-panel-head"><h2 id="edit-panel-title" tabindex="-1">'+esc(title)+'</h2>'+
+    iconButton('关闭','close-edit-panel','close',{css:'edit-panel-close'})+'</header>'+
+    '<div class="edit-panel-body">'+body+'</div>';
+  document.documentElement.classList.add('edit-panel-open');
+  editPanel.removeAttribute('aria-hidden');
+  editPanel.inert = false;
+  // Defer: the click that opened the panel also re-focuses its trigger afterwards.
+  // setTimeout (not rAF) so the focus still lands when the tab is backgrounded.
+  setTimeout(()=>{
+    if (editPanelOpen()) editPanel.querySelector('#edit-panel-title')?.focus({preventScroll:true});
+  },0);
+}
+
+function closeEditPanel(restoreFocus=true) {
+  if (!editPanelOpen()) return;
+  document.documentElement.classList.remove('edit-panel-open');
+  editPanel.setAttribute('aria-hidden','true');
+  editPanel.inert = true;
+  if (restoreFocus && editPanelReturn?.isConnected) editPanelReturn.focus({preventScroll:true});
+}
+
+// On desktop, editor forms dock to the right; on touch layouts they stay in the centered dialog.
+function showEditor(title, body) {
+  if (desktopSurfaceQuery.matches) { openEditPanel(title, body); return; }
+  modal(title, body);
+}
+
+// Close whichever editing surface is open (panel wins over the mobile dialog).
+function dismissEditor() {
+  if (editPanelOpen()) { closeEditPanel(); return; }
+  closeModal();
+}
+
+if (editPanel) {
+  editPanel.addEventListener('keydown', event=>{
+    if (event.key!=='Tab') return;
+    const focusables = [...editPanel.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])')]
+      .filter(node=>node.offsetParent!==null);
+    if (!focusables.length) return;
+    const first = focusables[0], last = focusables.at(-1);
+    if (event.shiftKey && document.activeElement===first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement===last) { event.preventDefault(); first.focus(); }
+  });
+}
+
+function openChat(character,forceNew=false,{scene='default',book,firstPrompt=''}={}) {
+@@ OLD
+  if (dialog.open) closeModal();
+  if (roleDrawerOpen()) closeRoleDrawer(false);
+@@ NEW
+  if (dialog.open) closeModal();
+  if (editPanelOpen()) closeEditPanel(false);
+  if (roleDrawerOpen()) closeRoleDrawer(false);
+@@ OLD
+  if (roleDrawerOpen()) closeRoleDrawer(false);
+  if (view.page===page) { render(); return; }
+@@ NEW
+  if (roleDrawerOpen()) closeRoleDrawer(false);
+  if (editPanelOpen()) closeEditPanel(false);
+  if (view.page===page) { render(); return; }
+@@ OLD
+function roleForm(key) {
+  const character = state.custom.find(item=>item.id===key);
+  modal(character?'编辑角色':'创建角色',
+@@ NEW
+function roleForm(key) {
+  const character = state.custom.find(item=>item.id===key);
+  showEditor(character?'编辑角色':'创建角色',
+@@ OLD
+  persist();
+  closeModal();
+  render();
+  notify('角色卡已保存');
+@@ NEW
+  persist();
+  dismissEditor();
+  render();
+  notify('角色卡已保存');
+@@ OLD
+function bookForm(key) {
+  const book = state.books.find(item=>item.id===key);
+  modal(book?'编辑世界书':'新建世界书','<form class="form-grid" data-form="book" data-value="'+esc(key)+'">'+
+@@ NEW
+function bookForm(key) {
+  const book = state.books.find(item=>item.id===key);
+  showEditor(book?'编辑世界书':'新建世界书','<form class="form-grid" data-form="book" data-value="'+esc(key)+'">'+
+@@ OLD
+function entryForm(key) {
+  const book = getBook();
+  const entry = book?.entries.find(item=>item.id===key);
+  modal(entry?'编辑条目':'添加条目','<form class="form-grid" data-form="entry" data-value="'+esc(key)+'">'+
+@@ NEW
+function entryForm(key) {
+  const book = getBook();
+  const entry = book?.entries.find(item=>item.id===key);
+  showEditor(entry?'编辑条目':'添加条目','<form class="form-grid" data-form="entry" data-value="'+esc(key)+'">'+
+@@ OLD
+  persist();
+  closeModal();
+  render();
+  notify('修改已保存');
+@@ NEW
+  persist();
+  dismissEditor();
+  render();
+  notify('修改已保存');
+@@ OLD
+function sessionOptions() {
+  const session = getSession();
+  modal('对话设置','<form class="form-grid" data-form="session-name"><label class="field">对话标题<input name="name" maxlength="42" required value="'+esc(session.name)+'"></label>'+
+@@ NEW
+function sessionOptions() {
+  const session = getSession();
+  showEditor('对话设置','<form class="form-grid" data-form="session-name"><label class="field">对话标题<input name="name" maxlength="42" required value="'+esc(session.name)+'"></label>'+
+@@ OLD
+      state.books=state.books.filter(item=>item.id!==value);
+      state.bookId=getBook()?.id || '';
+      for (const session of state.sessions) if (session.book===value) session.book='';
+      persist();closeModal();render();notify('世界书已删除');
+@@ NEW
+      state.books=state.books.filter(item=>item.id!==value);
+      state.bookId=getBook()?.id || '';
+      for (const session of state.sessions) if (session.book===value) session.book='';
+      persist();dismissEditor();render();notify('世界书已删除');
+@@ OLD
+      book.entries=book.entries.filter(item=>item.id!==value);
+      persist();closeModal();render();notify('条目已删除');
+@@ NEW
+      book.entries=book.entries.filter(item=>item.id!==value);
+      persist();dismissEditor();render();notify('条目已删除');
+@@ OLD
+    detail:()=>inspectRole(characterOf(value),element),
+    'close-role-drawer':()=>closeRoleDrawer(true),
+@@ NEW
+    detail:()=>inspectRole(characterOf(value),element),
+    'close-role-drawer':()=>closeRoleDrawer(true),
+    'close-edit-panel':()=>closeEditPanel(true),
+@@ OLD
+  if (event.key==='Escape' && roleDrawerOpen() && !dialog.open) { event.preventDefault(); closeRoleDrawer(true); return; }
+@@ NEW
+  if (event.key==='Escape' && editPanelOpen() && !dialog.open) { event.preventDefault(); closeEditPanel(true); return; }
+  if (event.key==='Escape' && roleDrawerOpen() && !dialog.open) { event.preventDefault(); closeRoleDrawer(true); return; }
