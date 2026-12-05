@@ -257,7 +257,7 @@ select{
 .market-section-head h2{font-size:1rem}
 /* A side-by-side market only when there is room to read both columns. */
 .market-preview[hidden]{display:none}
-@media (min-width:1100px) and (min-aspect-ratio:2/1){
+@media (min-width:1180px){
   .market-workbench{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,30%,460px);gap:clamp(18px,2vw,34px);align-items:start}
   .market-feed{min-width:0;container-type:inline-size}
   .market-feed .character-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -929,6 +929,188 @@ html.is-scrolled .appbar{background:var(--bar-bg);border-bottom-color:var(--chro
 @media (width > 720px) and (prefers-reduced-transparency:reduce){
   :root[data-desktop-nav="top"] .appbar{background:var(--raised);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+/* ===== Desktop (pointer / PC) refinement ===== */
+.bar-search,.card-quick-chat,.market-search-kbd{display:none}
+.kbd{
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:.7rem;font-weight:600;line-height:1;letter-spacing:.02em;
+  padding:3px 6px;border-radius:6px;border:1px solid var(--line-strong);
+  background:var(--soft);color:var(--muted);white-space:nowrap
+}
+.card-media{position:relative}
+@media (width > 960px){
+  :root{--sb-w:232px;--sb-rail:64px;--bar-h:54px;--pc-gutter:clamp(18px,2vw,32px);--pc-gap:12px}
+  /* Crisp desktop controls instead of 48-56px touch targets */
+  .button{min-height:34px;padding:5px 13px;border-radius:9px;font-size:.86rem;gap:6px;--md-pressed-radius:7px}
+  .button .icon{width:16px;height:16px}
+  .icon-button{width:32px;height:32px;border-radius:8px;--md-pressed-radius:7px}
+  .icon-button .icon{width:17px;height:17px}
+  .button[aria-pressed="true"],.icon-button[aria-pressed="true"]{border-radius:8px}
+  input:not([type=checkbox],[type=range]),textarea,select{padding:6px 10px;border-radius:8px;font-size:.875rem}
+  select{padding-right:28px}
+  /* Compact top bar with quick search trigger */
+  .appbar{gap:10px}
+  .appbar .header-title{font-size:1.06rem;letter-spacing:.01em}
+  .bar-actions{gap:5px}
+  .bar-search{
+    display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 8px 0 10px;
+    border:1px solid var(--line-strong);border-radius:8px;background:var(--pc-field,var(--field));
+    color:var(--muted);font-size:.82rem;cursor:pointer;
+    transition:border-color .15s,color .15s,background-color .15s
+  }
+  .bar-search .icon{width:15px;height:15px}
+  .bar-search:hover{border-color:var(--text);color:var(--text);background:var(--raised)}
+  .bar-create{min-height:32px;padding:4px 11px;border-radius:8px;font-size:.82rem}
+  .bar-create .icon{width:15px;height:15px}
+  .bar-theme{width:32px;height:32px}
+  .bar-theme .icon{width:17px;height:17px}
+  .bar-settings{width:32px;height:32px;border-radius:8px}
+  .settings-tile{width:28px;height:28px;border-radius:8px}
+  .settings-tile .icon{width:16px;height:16px}
+  /* Tighter sidebar proportions */
+  .sidebar{gap:12px;padding:10px 10px 10px}
+  .sb-head{min-height:34px}
+  .sb-head .icon-button{width:30px;height:30px}
+  .sb-head .icon-button .icon{width:16px;height:16px}
+  .brand{font-size:.95rem;gap:8px}
+  .brand-icon{width:28px;height:28px;border-radius:8px}
+  .brand-icon .icon{width:16px;height:16px}
+  .brand-name small{font-size:.72rem}
+  .now{height:96px;border-radius:12px}
+  .now-text{left:12px;right:44px;bottom:11px}
+  .now-text strong{font-size:.92rem}
+  .now-play{top:10px;right:10px;width:26px;height:26px}
+  .sb-item{height:34px;gap:9px;padding:0 7px;border-radius:8px;font-size:.85rem}
+  .sb-tile{width:24px;height:24px;border-radius:6px}
+  .sb-tile .icon{width:15px;height:15px}
+  .sb-create{height:34px;gap:8px;padding:0 10px;border-radius:8px;font-size:.82rem}
+  .sb-group-label{padding:2px 8px 4px;font-size:.68rem}
+  .sb-recent-item{padding:5px 7px;gap:8px;border-radius:8px}
+  .r-avatar,.r-avatar .avatar{width:26px;height:26px;border-radius:7px}
+  .r-text strong{font-size:.8rem}
+  .r-text small{font-size:.7rem}
+  .sb-account{padding:4px 5px;border-radius:10px}
+  .sb-me .sb-label{font-size:.82rem}
+  .sb-theme{width:30px;height:30px}
+  .sb-theme .icon{width:16px;height:16px}
+  .sb-rail .sb-create{width:36px}
+  .sb-rail .now{height:44px}
+  /* Desktop page shell & search bar */
+  .page{padding:calc(var(--bar-h) + 12px) 0 28px}
+  .page-head{margin-bottom:14px;gap:12px}
+  .page-head p{font-size:.86rem;margin-top:4px}
+  .market-search{inline-size:clamp(16rem,26vw,26rem)}
+  .market-search-field{min-block-size:36px;padding-inline:10px 6px;gap:8px;border-radius:10px}
+  .market-search:has(.market-search-panel:not([hidden])) .market-search-field{border-radius:10px 10px 0 0}
+  .market-search-leading .icon{width:16px;height:16px}
+  .market-search-field #search{min-height:36px;font-size:.875rem}
+  .market-search-kbd{display:inline-flex;align-items:center}
+  .market-search-field:focus-within .market-search-kbd,.market-search-field:has(.market-search-clear:not([hidden])) .market-search-kbd{display:none}
+  .market-search-clear-slot{width:auto}
+  .market-search-clear{width:26px;height:26px;border-radius:6px;--md-pressed-radius:6px}
+  .market-search-clear .icon{width:15px;height:15px}
+  .market-search-panel{border-radius:0 0 12px 12px;padding:4px 6px 6px}
+  .market-search-row{min-height:36px;padding:5px 8px;border-radius:8px;gap:8px}
+  .market-search-icon{width:26px;height:26px;border-radius:7px}
+  .market-search-icon .icon{width:14px;height:14px}
+  .toolbar select{min-height:36px;padding-block:5px}
+  /* Compact chips & feature banner */
+  .chips{gap:6px;margin-bottom:14px;padding:2px 0}
+  .chip{min-height:28px;padding:3px 11px;border-radius:8px;font-size:.82rem;--md-pressed-radius:7px}
+  .chip[aria-pressed="true"]{border-radius:8px}
+  .chip .icon{width:13px;height:13px}
+  .feature{min-height:clamp(144px,12vw,208px);border-radius:12px;margin-bottom:18px;grid-template-columns:minmax(0,1fr) minmax(240px,38%)}
+  .feature-copy{padding:18px 22px}
+  .feature h2{font-size:1.32rem}
+  .feature p{margin:5px 0 11px;font-size:.86rem}
+  .feature .button{min-height:34px;padding:5px 14px;border-radius:9px;--md-pressed-radius:7px}
+  /* Market cards with hover quick-chat action */
+  .character-card{border-radius:11px}
+  .card-cover{aspect-ratio:1.58;max-height:190px}
+  .card-cover img{transition:transform .45s var(--ease-out)}
+  .character-card:hover .card-cover img{transform:scale(1.03)}
+  .card-body{padding:10px 12px 8px}
+  .card-name{font-size:.98rem}
+  .card-body p{font-size:.82rem;margin:4px 0 7px;line-height:1.48}
+  .tag{font-size:.72rem;padding:1px 6px;border-radius:5px}
+  .fav{width:30px;height:30px}
+  .fav .icon{width:16px;height:16px}
+  .card-quick-chat{
+    position:absolute;right:8px;bottom:8px;z-index:2;
+    display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;
+    border:1px solid rgba(255,255,255,.18);border-radius:8px;
+    background:rgba(16,18,24,.78);color:#fff;font-size:.76rem;font-weight:600;
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    opacity:0;transform:translateY(4px);pointer-events:none;
+    transition:opacity .16s ease,transform .18s var(--ease-out),background-color .15s
+  }
+  .card-quick-chat .icon{width:13px;height:13px}
+  .character-card:hover .card-quick-chat,.character-card:focus-within .card-quick-chat{
+    opacity:1;transform:none;pointer-events:auto
+  }
+  .card-quick-chat:hover{background:var(--primary);color:var(--on-primary);border-color:transparent}
+  /* Desktop market preview rail */
+  .market-preview{border-radius:14px}
+  .market-preview-head{padding:10px 14px}
+  .market-preview-cover{aspect-ratio:2.2}
+  .market-preview-copy{padding:12px 14px 14px}
+  .market-preview-copy h2{font-size:1.18rem}
+  .market-preview-copy p{font-size:.84rem;margin:6px 0}
+  .market-preview-actions{padding:8px 12px;gap:6px}
+  /* Desktop chat workstation */
+  .panel{border-radius:12px;padding:14px}
+  .chat-grid{height:calc(100dvh - var(--bar-h) - 28px);min-height:460px;gap:12px}
+  .chat-head{padding:9px 14px}
+  .chat-profile h2{font-size:.96rem}
+  .chat-profile small{font-size:.73rem}
+  .avatar{width:30px;height:30px}
+  .session-link,.book-link,.picker-row{padding:6px 8px;gap:8px;border-radius:8px}
+  .session-link strong,.picker-row strong{font-size:.84rem}
+  .session-link small,.picker-row small{font-size:.72rem}
+  .messages{padding:14px 18px 16px}
+  .message{margin-bottom:11px}
+  .bubble{padding:8px 11px;line-height:1.58;border-radius:4px 11px 11px 11px}
+  .message.user .bubble{border-radius:11px 4px 11px 11px}
+  .composer-area{padding:8px 12px 9px}
+  .chat-tools{margin-bottom:5px}
+  .chat-tools .button{min-height:26px;padding:2px 8px;font-size:.76rem}
+  .composer textarea{min-height:36px;padding:7px 10px;font-size:.9rem}
+  .send{min-width:36px;min-height:36px;border-radius:8px}
+  .send .icon{width:17px;height:17px}
+  .composer-note{margin-top:4px;font-size:.7rem}
+  /* Desktop switches, stepper, dialogs & world/settings cards */
+  .setting-card{padding:16px}
+  .setting-card h2{font-size:1.05rem}
+  .setting-card .setting-row{min-height:44px;padding-block:4px;font-size:.875rem}
+  .switch-control{width:40px;height:28px}
+  .switch-track{width:38px;height:22px;border-width:1.5px}
+  .switch-thumb{left:10px;width:12px;height:12px}
+  .switch-thumb .icon{width:9px;height:9px}
+  .switch-control input:checked + .switch-track .switch-thumb{left:26px;width:16px;height:16px}
+  .switch-control input:checked + .switch-track .icon:last-child{width:11px;height:11px}
+  .setting-switch:active .switch-control input + .switch-track .switch-thumb{width:18px;height:18px}
+  .font-stepper{grid-template-columns:32px 34px 32px;gap:4px}
+  .font-stepper output{font-size:.92rem}
+  .font-stepper .font-step-button{width:32px;height:32px;border-radius:8px}
+  .font-stepper .font-step-button .icon{width:15px;height:15px}
+  .desktop-nav-setting select{min-height:32px}
+  .entry{padding:11px 12px;border-radius:10px}
+  .entry-switch{min-height:32px}
+  .role-row{padding:8px 10px;border-radius:10px;gap:10px}
+  dialog{border-radius:14px;width:min(500px,calc(100% - 32px))}
+  .dialog-head{padding:8px 10px 8px 15px}
+  .dialog-head h2{font-size:1.02rem}
+  .dialog-close.icon-button{width:32px;height:32px}
+  .dialog-close.icon-button::before{inset:3px}
+  .dialog-content{padding:14px 15px}
+  .bar-nav .nav-link{min-height:32px;padding:4px 10px;border-radius:8px;font-size:.84rem}
+  .bar-nav .nav-link .icon{width:15px;height:15px}
+  /* Subtle custom scrollbars for mouse users */
+  *{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+}
+@media (min-width:1180px){
+  .market-workbench{gap:18px;grid-template-columns:minmax(0,1fr) clamp(290px,28%,390px)}
+}
 /* ===== Motion polish: toast · theme crossfade ===== */
 #toast:not(:empty){animation:toast-in .3s var(--ease-out) both}
 #toast.is-out{animation:toast-out .2s cubic-bezier(.4,0,1,1) both}
@@ -1204,7 +1386,7 @@ const dockItems = [['market','市场','market'],['chat','聊天','chat'],['+'],[
 const railQuery = matchMedia('(720px < width <= 1050px)');
 const mobileQuery = matchMedia('(max-width:720px)');
 const wideNavQuery = matchMedia('(width > 720px) and (min-aspect-ratio: 2/1)');
-const marketPreviewQuery = matchMedia('(min-width:1100px) and (min-aspect-ratio:2/1)');
+const marketPreviewQuery = matchMedia('(min-width:1180px)');
 const railKey = 'mistlamp.rail';
 let railOverride = null;
 try {
@@ -1256,6 +1438,7 @@ function renderHeader() {
       '<div class="bar-brand">'+brand+'</div>'+topNav+
       '<div class="header-title-slot"></div>'+
       '<div class="bar-actions">'+
+        '<button type="button" class="bar-search" data-action="quick-search" aria-label="全局搜索（Ctrl+K）" title="全局搜索（Ctrl+K）">'+icon('search')+'<span>搜索</span><kbd class="kbd" aria-hidden="true">Ctrl K</kbd></button>'+
         '<button type="button" class="button tonal bar-create" data-action="new-role">'+icon('plus')+'<span>创建</span></button>'+
         iconButton('切换主题','toggle-theme','sun',{css:'bar-theme theme-toggle'})+
         '<button type="button" class="bar-settings" '+navAttrs('settings','设置')+'><span class="settings-tile">'+icon('gear')+'</span></button>'+
@@ -1265,6 +1448,11 @@ function renderHeader() {
     ? '<button type="button" class="dock-create" data-action="new-role" aria-label="创建角色">'+icon('plus')+'</button>'
     : '<button type="button" class="dock-item" data-action="nav" data-value="'+key+'" data-nav="'+key+'"><span class="dock-ico">'+icon(glyph)+'</span><span>'+esc(label)+'</span></button>').join('')+'</nav>';
   header.innerHTML = sidebar+appbar+dock+'<div class="scrim" data-action="drawer-close" aria-hidden="true"></div>';
+  if (/Mac|iPhone|iPad/i.test(navigator.platform||'')) {
+    for (const k of header.querySelectorAll('.kbd')) k.textContent = k.textContent.replace('Ctrl','⌘');
+    const sb = header.querySelector('.bar-search');
+    if (sb) { sb.title = '全局搜索（⌘K）'; sb.setAttribute('aria-label','全局搜索（⌘K）'); }
+  }
   bindDockGesture(header.querySelector('.dock'));
   chromeKeys = {};
   applyRail();
@@ -1730,7 +1918,7 @@ function openMarketSearchResult(row) {
 function renderMarket() {
   const tools = '<div class="toolbar market-tools"><div class="market-search" role="search" aria-label="角色市场全局搜索"><div class="market-search-field"><span class="market-search-leading" aria-hidden="true">'+icon('search')+'</span>'+
     '<input id="search" type="search" role="combobox" aria-label="全局搜索" aria-keyshortcuts="Control+K Meta+K" aria-autocomplete="list" aria-expanded="false" aria-controls="market-search-results" placeholder="搜角色、对话、世界书" maxlength="120" autocomplete="off" enterkeyhint="search">'+
-    '<span class="market-search-clear-slot"><button type="button" class="icon-button market-search-clear" aria-label="清除搜索" data-action="global-search-clear" hidden>'+icon('close')+'</button></span></div>'+
+    '<kbd class="kbd market-search-kbd" aria-hidden="true">Ctrl K</kbd><span class="market-search-clear-slot"><button type="button" class="icon-button market-search-clear" aria-label="清除搜索" data-action="global-search-clear" hidden>'+icon('close')+'</button></span></div>'+
     '<div id="market-search-panel" class="market-search-panel" hidden><p id="market-search-status" class="market-search-status" role="status"></p>'+
     '<div id="market-search-results" class="market-search-list" role="listbox" aria-label="全局搜索结果"></div></div></div>'+
     '<select id="sort" aria-label="排序">'+options([['featured','推荐顺序'],['name','按名称'],['saved','收藏优先']],view.sort)+'</select></div>';
@@ -1743,6 +1931,10 @@ function renderMarket() {
     '<div class="market-preview-head"><span class="eyebrow">角色预览</span><span id="market-preview-live" class="market-preview-live" role="status" aria-atomic="true"></span></div>'+
     '<div id="market-preview-scroll" class="market-preview-scroll" tabindex="0" role="region" aria-label="角色设定与开场白"></div>'+
     '<div id="market-preview-actions" class="market-preview-actions"></div></aside></div>';
+  if (/Mac|iPhone|iPad/i.test(navigator.platform||'')) {
+    const k = app.querySelector('.market-search-kbd');
+    if (k) k.textContent = '⌘K';
+  }
   renderMarketItems();
 }
 
@@ -1801,7 +1993,8 @@ function renderMarketPreview() {
 function card(character) {
   const saved = state.favorites.includes(character.id);
   return '<article class="character-card glass">'+
-    '<button class="card-cover" type="button" data-action="detail" data-value="'+character.id+'" aria-label="查看'+esc(character.name)+'详情">'+portrait(character)+'</button>'+
+    '<div class="card-media"><button class="card-cover" type="button" data-action="detail" data-value="'+character.id+'" aria-label="查看'+esc(character.name)+'详情">'+portrait(character)+'</button>'+
+    '<button class="card-quick-chat" type="button" data-action="open-chat" data-value="'+character.id+'" aria-label="与'+esc(character.name)+'开始对话">'+icon('chat')+'<span>对话</span></button></div>'+
     '<div class="card-body"><button class="card-name" type="button" data-action="detail" data-value="'+character.id+'">'+esc(character.name)+'</button><p>'+esc(character.intro)+'</p>'+
     '<div class="card-bottom">'+tags(character.tags)+iconButton((saved?'取消收藏':'收藏')+' '+character.name,'favorite','heart',{value:character.id,css:'fav',extra:'aria-pressed="'+saved+'"'})+'</div></div></article>';
 }
@@ -2330,6 +2523,19 @@ document.addEventListener('keydown',event=>{
   if (event.key==='Escape' && drawerOpen() && !dialog.open) { closeDrawer(true); return; }
   if (!dialog.open && !event.isComposing && !event.altKey && !event.shiftKey &&
       (event.ctrlKey || event.metaKey) && event.key.toLowerCase()==='k') {
+    event.preventDefault();
+    focusMarketSearch();
+    return;
+  }
+  if (!dialog.open && !event.isComposing && !event.altKey && !event.shiftKey &&
+      (event.ctrlKey || event.metaKey) && event.key.toLowerCase()==='b' && !mobileQuery.matches &&
+      document.documentElement.dataset.desktopNav!=='top') {
+    event.preventDefault();
+    toggleRail();
+    return;
+  }
+  if (!dialog.open && !event.isComposing && !event.ctrlKey && !event.metaKey && !event.altKey &&
+      event.key==='/' && !(event.target instanceof Element && event.target.closest('input,textarea,select,[contenteditable]'))) {
     event.preventDefault();
     focusMarketSearch();
     return;
