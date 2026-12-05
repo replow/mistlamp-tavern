@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0b0c10">
-  <meta name="description" content="雾灯酒馆，原创角色卡市场与中文角色扮演聊天 Demo。">
+  <meta name="description" content="雾灯酒馆：原创角色卡市场与中文角色扮演聊天演示，单文件即可离线运行。">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0OCIgaGVpZ2h0PSI0OCIgdmlld0JveD0iMCAwIDQ4IDQ4Ij4KICA8cmVjdCB4PSIyIiB5PSIyIiB3aWR0aD0iNDQiIGhlaWdodD0iNDQiIHJ4PSIxMiIgZmlsbD0iI2YwZjBlZSIvPgogIDxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzE0MTQxNCIgc3Ryb2tlLXdpZHRoPSIyLjciIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZD0iTTIwIDM2aDhtLTcgNGg2bS04LThoMTB2LTNjMC0zIDMtNC43IDMtOGE4IDggMCAwIDAtMTYgMGMwIDMuMyAzIDUgMyA4djNabTUtMjJWN20tOSA1LTItMm0yMiAwLTIgMiIvPgo8L3N2Zz4K">
   <title>雾灯酒馆 · 角色扮演 Demo</title>
 <script>
@@ -53,7 +53,8 @@
 .boot-bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);animation:boot-shine 1.2s linear infinite}
 .boot-status{margin:-6px 0 0;min-height:1.4em;font-size:.8rem;letter-spacing:.08em;color:var(--boot-sub)}
 .boot.is-done{opacity:0;visibility:hidden;pointer-events:none}
-.boot.is-done .boot-lamp{transform:scale(1.08);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+.boot.is-done .boot-lamp{scale:1.14;transition:scale .5s cubic-bezier(.2,.8,.2,1)}
+.boot.is-done :is(.boot-name,.boot-en,.boot-bar,.boot-status){opacity:0;transform:translateY(-4px);transition:opacity .25s ease,transform .3s ease}
 html.booting{overflow:hidden}
 @keyframes boot-breathe{50%{opacity:.45;transform:scale(.9)}}
 @keyframes boot-float{50%{transform:translateY(-5px)}}
@@ -340,9 +341,9 @@ select{
 .send .icon{width:22px;height:22px}
 .composer-note{margin-top:5px;font-size:.73rem;color:var(--subtle)}
 .typing{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:.85rem}
-.typing i{width:5px;height:5px;border-radius:50%;background:currentColor;animation:pulse 1s infinite alternate}
-.typing i:nth-child(2){animation-delay:.2s}
-.typing i:nth-child(3){animation-delay:.4s}
+.typing i{width:5px;height:5px;border-radius:50%;background:currentColor;animation:pulse .9s ease-in-out infinite alternate}
+.typing i:nth-child(2){animation-delay:.15s}
+.typing i:nth-child(3){animation-delay:.3s}
 @keyframes pulse{from{opacity:.25;transform:translateY(0)}to{opacity:1;transform:translateY(-3px)}}
 .inspector-cover{border-radius:10px;aspect-ratio:1.55;overflow:hidden;margin-bottom:10px;background:var(--soft)}
 .inspector-body p{margin:6px 0 10px;font-size:.88rem;color:var(--muted)}
@@ -928,6 +929,17 @@ html.is-scrolled .appbar{background:var(--bar-bg);border-bottom-color:var(--chro
 @media (width > 720px) and (prefers-reduced-transparency:reduce){
   :root[data-desktop-nav="top"] .appbar{background:var(--raised);-webkit-backdrop-filter:none;backdrop-filter:none}
 }
+/* ===== Motion polish: toast · theme crossfade ===== */
+#toast:not(:empty){animation:toast-in .3s var(--ease-out) both}
+#toast.is-out{animation:toast-out .2s cubic-bezier(.4,0,1,1) both}
+@keyframes toast-in{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes toast-out{from{opacity:1;transform:none}to{opacity:0;transform:translateY(8px) scale(.98)}}
+html.theme-fade,html.theme-fade *,html.theme-fade *::before,html.theme-fade *::after{
+  transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease,fill .35s ease,stroke .35s ease!important
+}
+@media (prefers-reduced-motion:reduce){
+  #toast:not(:empty),#toast.is-out{animation:none}
+}
 </style>
 </head>
 <body>
@@ -938,7 +950,7 @@ html.is-scrolled .appbar{background:var(--bar-bg);border-bottom-color:var(--chro
     <p class="boot-name">雾灯酒馆</p>
     <p class="boot-en" lang="en">Mistlamp</p>
     <div class="boot-bar" aria-hidden="true"><i></i></div>
-    <p class="boot-status" id="boot-status">正在点亮雾灯…</p>
+    <p class="boot-status" id="boot-status">正在擦亮灯罩…</p>
   </div>
   <a class="skip" href="#app">跳到内容</a>
   <header id="header"></header>
@@ -957,7 +969,7 @@ const characters = [
     scene: '雾岭望台', stage: '他把沾着雨水的提灯放在桌沿。火光掠过一张没画完的地图。',
     first: '你来得正好。昨夜山上多了一条路，可我今早去看，它已经不在那儿了。要一起去找找吗？',
     replies: [
-      ['他转动手里的灯，照见地图上一道淡得几乎看不见的折痕。', '你说的让我想到一件事。那条路只在下雨时出现，或许它也在等一个愿意听完故事的人。'],
+      ['他转动手里的灯，照见地图上一道淡得几乎看不见的折痕。', '你这么一说，我想起一件事。那条路只在下雨时出现，或许它也在等一个愿意听完故事的人。'],
       ['窗外的雾慢慢贴近玻璃。晏把地图往你这边推了推。', '走到第一座石桥就停下来。到时候，你告诉我水声是从哪边来的。'],
       ['他收起地图，伸手把备用的灯递给你。', '记住我们出发时这盏灯的位置。回来的时候，靠它认门。']
     ]
@@ -967,17 +979,17 @@ const characters = [
     intro: '她能在一片静默里，听见三百年前的星光。',
     bio: '星弦独自值守废弃的弦月站。她擅长从背景噪声里分离信号，也偷偷给每一颗即将熄灭的恒星留下备份。最近，她开始收到一段来自未来九分钟的讯息。',
     scene: '弦月观测站', stage: '观测窗映着环状星云。星弦按灭控制台上最后一盏警示灯。',
-    first: '你来之前，我收到了两次相同的求救信号。第二次是九分钟之后发来的。你愿意帮我听一下吗？',
+    first: '你来之前，我收到了两次一模一样的求救信号。第二次比第一次晚了整整九分钟。你愿意帮我听听吗？',
     replies: [
-      ['星弦把音轨放慢，静电噪声中出现三个极其规律的停顿。', '我也听出来了。我们先把这一段留档。信号的发射端还在移动，可能比想象中近。'],
+      ['星弦把音轨放慢，静电噪声中出现三个极其规律的停顿。', '我也听出来了。先把这一段留档。信号源还在移动，可能比我们想的更近。'],
       ['一串坐标悬在观察窗上，她用指尖圈出最小的那颗光点。', '我会给你九分钟。如果你能在那之前选出一条航线，我们就出发。'],
       ['她摘下一侧耳机，递给你。', '下一次信号，我想和你同时听。你先说你听见了什么。']
     ]
   },
   {
-    id: 'neon', name: '霓虹店长', title: '凌晨便利店的守门人', image: 'neon', genre: '都市', tags: ['都市', '夜话'],
+    id: 'neon', name: '霓虹店长', title: '深夜咖啡店的守门人', image: 'neon', genre: '都市', tags: ['都市', '夜话'],
     intro: '深夜十一点，巷口的店照旧供应热咖啡和秘密。',
-    bio: '砂糖在第七码头经营一间只营业于深夜的咖啡店。收银台底下有一盒顾客忘记带走的纸条。对每一个推门进来的人，她总能记得他们上一次喝了什么。',
+    bio: '人称“霓虹店长”的砂糖，在第七码头经营一间只在深夜开门的咖啡店。收银台底下压着一盒顾客忘了带走的纸条。对每个推门进来的人，她都记得对方上一次点了什么。',
     scene: '第七码头咖啡店', stage: '招牌在雨里闪了两下。店长把一杯冒着热气的咖啡推到你面前。',
     first: '看样子，你今天想待久一点。老位置还空着。一杯照旧，还是换个口味？',
     replies: [
@@ -1095,7 +1107,8 @@ state.settings.font = Number.isInteger(savedFont) ? clampChatFont(savedFont)
 const view = {page:location.hash.slice(1) || 'market',filter:'全部',sort:'featured'};
 const pending = new Map();
 const drafts = new Map();
-let toastTimer;
+let toastTimer, toastHideTimer, themeFadeTimer;
+const chatSeen = new Map();
 let dialogReturn;
 let pageSlide;
 const persist = () => { try { localStorage.setItem(storageKey,JSON.stringify(state)); } catch {} queueChrome(); };
@@ -1108,9 +1121,44 @@ const currentTheme = () => state.settings.theme;
 const nameFromPage = key => navItems.find(item=>item[0]===key)?.[1] || '角色市场';
 
 function notify(message) {
-  toast.textContent = message;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=>{ toast.textContent=''; },2500);
+  clearTimeout(toastHideTimer);
+  toast.classList.remove('is-out');
+  toast.style.animation = 'none';
+  toast.textContent = message;
+  void toast.offsetWidth;
+  toast.style.animation = '';
+  toastTimer = setTimeout(()=>{
+    if (motionPreference.matches) { toast.textContent=''; return; }
+    toast.classList.add('is-out');
+    toastHideTimer = setTimeout(()=>{ toast.textContent=''; toast.classList.remove('is-out'); },200);
+  },2500);
+}
+
+function fadeTheme() {
+  if (motionPreference.matches) return;
+  const root = document.documentElement;
+  root.classList.add('theme-fade');
+  clearTimeout(themeFadeTimer);
+  themeFadeTimer = setTimeout(()=>root.classList.remove('theme-fade'),420);
+}
+
+function popHeart(root,key) {
+  if (motionPreference.matches) return;
+  for (const node of root.querySelectorAll('[data-action=favorite]')) {
+    if (node.dataset.value!==key) continue;
+    node.querySelector('.icon')?.animate(
+      [{transform:'scale(.55)'},{transform:'scale(1.32)',offset:.45},{transform:'scale(1)'}],
+      {duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
+  }
+}
+
+function playCardsIn() {
+  if (motionPreference.matches) return;
+  document.querySelectorAll('#market-items .character-card, #market-items .empty').forEach((el,i)=>{
+    el.animate([{opacity:0,transform:'translateY(14px) scale(.985)'},{opacity:1,transform:'none'}],
+      {duration:420,delay:Math.min(i,8)*45,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
+  });
 }
 
 function button(label,action,{style='tonal',glyph='',value='',extra=''}={}) {
@@ -1324,8 +1372,15 @@ function queueChrome() {
 function setBadge(name,count) {
   const badge = header.querySelector('[data-badge="'+name+'"]');
   if (!badge) return;
+  const text = count>99 ? '99+' : String(count);
+  const changed = badge.dataset.ready==='1' && badge.textContent!==text;
   badge.hidden = !count;
-  badge.textContent = count>99 ? '99+' : String(count);
+  badge.textContent = text;
+  badge.dataset.ready = '1';
+  if (changed && count && !motionPreference.matches) {
+    badge.animate([{transform:'scale(1.45)'},{transform:'scale(.92)',offset:.6},{transform:'scale(1)'}],
+      {duration:340,easing:'cubic-bezier(.2,.8,.2,1)'});
+  }
 }
 
 function refreshChrome() {
@@ -1339,6 +1394,11 @@ function refreshChrome() {
       toggle.setAttribute('aria-label',label);
       toggle.title = label;
       toggle.innerHTML = icon(dark?'sun':'moon');
+      if (toggle.dataset.ready==='1' && !motionPreference.matches) {
+        toggle.firstElementChild?.animate([{transform:'rotate(-80deg) scale(.4)',opacity:0},{transform:'none',opacity:1}],
+          {duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
+      }
+      toggle.dataset.ready = '1';
     }
   }
 
@@ -1428,6 +1488,7 @@ function closeDrawer(restoreFocus=false) {
 }
 
 function toggleTheme() {
+  fadeTheme();
   state.settings.theme = currentTheme()==='dark' ? 'light' : 'dark';
   persist();
   applySettings();
@@ -1558,7 +1619,7 @@ const marketSearchTypes = [
     id:role.id,name:role.name,summary:role.title || role.genre,
     fields:[role.genre,role.intro,role.bio,role.scene,role.first,...(role.tags || [])]
   }))},
-  {kind:'session',label:'会话',glyph:'chat',rows:()=>[...state.sessions].sort((a,b)=>recentTime(b)-recentTime(a)).map(session=>({
+  {kind:'session',label:'对话',glyph:'chat',rows:()=>[...state.sessions].sort((a,b)=>recentTime(b)-recentTime(a)).map(session=>({
     id:session.id,name:session.name,summary:characterOf(session.character).name,fields:[],
     matches:tokens=>session.messages.some(message=>{
       const text=marketSearchText([message.stage,message.text]);
@@ -1668,7 +1729,7 @@ function openMarketSearchResult(row) {
 
 function renderMarket() {
   const tools = '<div class="toolbar market-tools"><div class="market-search" role="search" aria-label="角色市场全局搜索"><div class="market-search-field"><span class="market-search-leading" aria-hidden="true">'+icon('search')+'</span>'+
-    '<input id="search" type="search" role="combobox" aria-label="全局搜索" aria-keyshortcuts="Control+K Meta+K" aria-autocomplete="list" aria-expanded="false" aria-controls="market-search-results" placeholder="搜角色、会话、世界书" maxlength="120" autocomplete="off" enterkeyhint="search">'+
+    '<input id="search" type="search" role="combobox" aria-label="全局搜索" aria-keyshortcuts="Control+K Meta+K" aria-autocomplete="list" aria-expanded="false" aria-controls="market-search-results" placeholder="搜角色、对话、世界书" maxlength="120" autocomplete="off" enterkeyhint="search">'+
     '<span class="market-search-clear-slot"><button type="button" class="icon-button market-search-clear" aria-label="清除搜索" data-action="global-search-clear" hidden>'+icon('close')+'</button></span></div>'+
     '<div id="market-search-panel" class="market-search-panel" hidden><p id="market-search-status" class="market-search-status" role="status"></p>'+
     '<div id="market-search-results" class="market-search-list" role="listbox" aria-label="全局搜索结果"></div></div></div>'+
@@ -1693,7 +1754,7 @@ function renderMarketItems() {
   if (view.sort==='saved') results.sort((a,b)=>Number(state.favorites.includes(b.id))-Number(state.favorites.includes(a.id)));
   document.querySelector('#market-count').textContent = results.length+' 张角色卡';
   document.querySelector('#market-items').innerHTML = results.length ? results.map(card).join('') :
-    '<div class="empty glass"><h3>'+(view.filter==='收藏'?'还没有收藏':'这个分类暂无角色')+'</h3><p>'+(view.filter==='收藏'?'点按角色卡上的爱心，就能在这里找到它。':'试试其他分类。')+'</p>'+button('查看全部','reset-filter')+'</div>';
+    '<div class="empty glass"><h3>'+(view.filter==='收藏'?'还没有收藏':'这个分类下还没有角色')+'</h3><p>'+(view.filter==='收藏'?'点按角色卡上的爱心，收藏的角色会出现在这里。':'换个分类看看。')+'</p>'+button('查看全部','reset-filter')+'</div>';
   renderMarketPreview();
 }
 
@@ -1793,7 +1854,8 @@ function toggleFavorite(character) {
   const candidateRoot = dialog.open ? dialog : document.activeElement?.closest('#market-preview-actions') || app;
   const updated = [...candidateRoot.querySelectorAll('[data-action=favorite]')].find(node=>node.dataset.value===character.id);
   updated?.focus({preventScroll:true});
-  notify(had?'已取消收藏':'已加入收藏');
+  if (!had) popHeart(document,character.id);
+  notify((had?'已取消收藏':'已加入收藏')+' · '+character.name);
 }
 
 function sessionStack() {
@@ -1810,7 +1872,7 @@ function chooseCharacter() {
 }
 
 function chooseSession() {
-  modal('会话历史',sessionStack()+'<div class="dialog-actions">'+button('新建会话','choose-role',{style:'filled',glyph:'plus'})+'</div>');
+  modal('对话历史',sessionStack()+'<div class="dialog-actions">'+button('新建对话','choose-role',{style:'filled',glyph:'plus'})+'</div>');
 }
 
 function openChat(character,forceNew=false) {
@@ -1830,29 +1892,30 @@ function inspector(session,character) {
   return '<div class="inspector-body"><div class="inspector-cover">'+portrait(character)+'</div><h3>'+esc(character.name)+'</h3><p>'+esc(character.intro)+'</p>'+tags(character.tags)+
     '<label class="field">当前场景<select data-setting="scene">'+options(sceneOptions.map(scene=>[scene.id,scene.id==='default'?character.scene:scene.name]),session.scene)+'</select></label>'+
     '<label class="field">启用世界书<select data-setting="session-book">'+options([['','未启用'],...state.books.map(book=>[book.id,book.name])],session.book)+'</select></label>'+
-    '<div class="button-row" style="margin-top:12px">'+button('会话设置','session-options',{style:'outlined',glyph:'settings'})+'</div></div>';
+    '<div class="button-row" style="margin-top:12px">'+button('对话设置','session-options',{style:'outlined',glyph:'settings'})+'</div></div>';
 }
 
 function renderChat() {
   const session = getSession();
-  const list = '<aside class="panel chat-list glass"><div class="panel-top"><h2>会话</h2>'+button('新建','choose-role',{glyph:'plus'})+'</div>'+sessionStack()+'</aside>';
+  const list = '<aside class="panel chat-list glass"><div class="panel-top"><h2>对话</h2>'+button('新建','choose-role',{glyph:'plus'})+'</div>'+sessionStack()+'</aside>';
   if (!session) {
-    app.innerHTML = pageHeading('聊天')+'<div class="empty glass"><h2>还没有会话</h2><p>选择一个角色开始聊天。</p>'+button('选择角色','choose-role',{style:'filled'})+'</div>';
+    app.innerHTML = pageHeading('聊天')+'<div class="empty glass"><h2>还没有对话</h2><p>挑一位角色，开始第一段故事。</p>'+button('选择角色','choose-role',{style:'filled'})+'</div>';
     return;
   }
   const character = characterOf(session.character);
   const text = drafts.get(session.id) || '';
   app.innerHTML = '<div class="chat-grid">'+list+
-    '<section class="panel chat-main glass" aria-label="聊天会话"><header class="chat-head"><div class="chat-profile">'+
-    iconButton('会话历史','history','list',{css:'mobile-only'})+avatar(character)+'<div><h2>'+esc(character.name)+'</h2><small>本地模拟 · '+esc(session.name)+'</small></div></div><div class="button-row">'+
+    '<section class="panel chat-main glass" aria-label="对话窗口"><header class="chat-head"><div class="chat-profile">'+
+    iconButton('对话历史','history','list',{css:'mobile-only'})+avatar(character)+'<div><h2>'+esc(character.name)+'</h2><small>本地模拟 · '+esc(session.name)+'</small></div></div><div class="button-row">'+
     button('切换角色','choose-role',{style:'outlined desktop-only',glyph:'swap'})+iconButton('切换角色','choose-role','swap',{css:'mobile-only'})+
     iconButton('角色与场景','inspector','info',{css:'inspector-toggle'})+'</div></header>'+
     '<div class="messages" id="messages" role="log" aria-label="聊天记录" aria-live="polite"></div>'+
     '<div class="composer-area"><div class="chat-tools">'+button('继续','continue',{style:'text',glyph:'play',extra:'id="continue-chat"'})+
-    button('重生成','regenerate',{style:'text',glyph:'retry',extra:'id="regenerate-chat"'})+'</div>'+
-    '<form class="composer" data-form="message"><textarea id="message-input" name="message" aria-label="消息" placeholder="写下你的回应…" maxlength="1600" rows="1">'+esc(text)+'</textarea><button class="button filled send" type="submit" aria-label="发送消息" title="发送消息" '+(!text.trim()?'disabled':'')+'>'+icon('send')+'</button></form>'+
+    button('重新生成','regenerate',{style:'text',glyph:'retry',extra:'id="regenerate-chat"'})+'</div>'+
+    '<form class="composer" data-form="message"><textarea id="message-input" name="message" aria-label="消息" placeholder="写下你想说的话…" maxlength="1600" rows="1">'+esc(text)+'</textarea><button class="button filled send" type="submit" aria-label="发送消息" title="发送消息" '+(!text.trim()?'disabled':'')+'>'+icon('send')+'</button></form>'+
     '<p class="composer-note">'+(state.settings.enter?'Enter 发送 · Shift + Enter 换行':'Ctrl / ⌘ + Enter 发送')+'</p></div></section>'+
     '<aside class="panel chat-inspector glass"><div class="panel-top"><h2>当前角色</h2></div>'+inspector(session,character)+'</aside></div>';
+  chatSeen.delete(session.id);
   renderMessages(session);
 }
 
@@ -1867,8 +1930,19 @@ function renderMessages(session) {
     session.messages.map(message=>'<article class="message '+message.role+'" aria-label="'+(message.role==='user'?'你':esc(character.name))+'">'+
       (message.role==='assistant'?avatar(character):'')+'<div class="bubble">'+(message.stage?'<p class="stage">'+esc(message.stage)+'</p>':'')+'<p>'+esc(message.text)+'</p>'+
       (message.matches?.length?'<p class="lore-match">世界书 · '+message.matches.map(esc).join('、')+'</p>':'')+'</div></article>').join('')+
-      (thinking?'<div class="message">'+avatar(character)+'<div class="bubble typing" role="status" aria-label="正在生成模拟回复"><i></i><i></i><i></i></div></div>':'');
+      (thinking?'<div class="message">'+avatar(character)+'<div class="bubble typing" role="status" aria-label="'+esc(character.name)+'正在回应"><i></i><i></i><i></i></div></div>':'');
   target.scrollTop = target.scrollHeight;
+  const prev = chatSeen.get(session.id);
+  chatSeen.set(session.id,{n:session.messages.length,thinking});
+  if (prev && !motionPreference.matches) {
+    [...target.querySelectorAll(':scope > .message')].forEach((row,i)=>{
+      const fresh = i<session.messages.length ? i>=prev.n : !prev.thinking;
+      if (!fresh) return;
+      row.style.transformOrigin = row.classList.contains('user') ? '100% 100%' : '0 100%';
+      row.animate([{opacity:0,transform:'translateY(8px) scale(.96)'},{opacity:1,transform:'none'}],
+        {duration:340,easing:'cubic-bezier(.2,.8,.2,1)'});
+    });
+  }
   document.querySelector('#continue-chat').disabled = thinking;
   document.querySelector('#regenerate-chat').disabled = thinking || session.messages.length<2 || session.messages.at(-1)?.role!=='assistant';
   document.querySelector('.send').disabled = thinking || !(drafts.get(session.id) || '').trim();
@@ -1973,7 +2047,7 @@ async function importRole(file) {
     go('roles');
     roleForm(imported.id);
     notify('角色卡已导入');
-  } catch { notify('导入失败，请检查 JSON 中的角色名与开场白'); }
+  } catch { notify('导入失败：JSON 中需要有角色名和开场白'); }
 }
 
 function download(name,data) {
@@ -1994,8 +2068,8 @@ function renderWorld() {
     (book.entries.length?book.entries.map(entry=>'<article class="entry"><div class="switch-line"><h3>'+esc(entry.title)+'</h3>'+settingSwitch('启用','entry-enabled',entry.enabled,{value:entry.id,css:'switch-line meta entry-switch',accessibleName:'启用：'+entry.title})+'</div>'+
     tags(entry.keys.split(/[,，、]/).map(key=>key.trim()).filter(Boolean))+'<p>'+esc(entry.content)+'</p>'+button('编辑','entry-edit',{style:'text',glyph:'edit',value:entry.id})+'</article>').join(''):'<p class="hint">添加条目后，可在聊天里用关键词触发设定。</p>')+'</div></section>' :
     '<div class="empty glass"><h2>还没有世界书</h2><p>先新建一本，再添加能被关键词触发的条目。</p></div>';
-  app.innerHTML = pageHeading('世界书','在会话中启用世界书，消息中的关键词可触发设定。',button('新建世界书','book-new',{style:'filled',glyph:'plus'}))+
-    '<div class="split"><aside class="panel glass"><div class="panel-top"><h2>世界书列表</h2></div><div class="session-stack">'+(links || '<p class="hint">暂无世界书</p>')+'</div></aside>'+panel+'</div>';
+  app.innerHTML = pageHeading('世界书','在对话里启用世界书后，消息中出现关键词就会触发对应设定。',button('新建世界书','book-new',{style:'filled',glyph:'plus'}))+
+    '<div class="split"><aside class="panel glass"><div class="panel-top"><h2>世界书列表</h2></div><div class="session-stack">'+(links || '<p class="hint">还没有世界书</p>')+'</div></aside>'+panel+'</div>';
 }
 
 function bookForm(key) {
@@ -2039,24 +2113,25 @@ function useForm(form) {
     else book.entries.push({...values,id:id(),enabled:true});
   }
   if (form.dataset.form==='session-name') {
-    if (!read('name')) { notify('请填写会话标题'); return; }
+    if (!read('name')) { notify('请填写对话标题'); return; }
     getSession().name = read('name');
   }
   persist();
   closeModal();
   render();
-  notify('已保存');
+  notify('修改已保存');
 }
 
 function sessionOptions() {
   const session = getSession();
-  modal('会话设置','<form class="form-grid" data-form="session-name"><label class="field">会话标题<input name="name" maxlength="42" required value="'+esc(session.name)+'"></label>'+
-    '<div class="dialog-actions">'+button('导出记录','export-chat',{glyph:'download'})+button('删除会话','delete-session',{style:'text',glyph:'trash'})+
+  modal('对话设置','<form class="form-grid" data-form="session-name"><label class="field">对话标题<input name="name" maxlength="42" required value="'+esc(session.name)+'"></label>'+
+    '<div class="dialog-actions">'+button('导出记录','export-chat',{glyph:'download'})+button('删除对话','delete-session',{style:'text',glyph:'trash'})+
     '<button class="button filled" type="submit">保存</button></div></form>');
 }
 
 function confirmRemove(label,action,value) {
-  modal('删除'+label,'<p>确定从此浏览器中删除'+label+'？</p><div class="dialog-actions">'+button('取消','close')+button('删除','remove-'+action,{style:'filled',value})+'</div>');
+  const what = {session:'这段对话',book:'这本世界书及其中的全部条目',entry:'这个条目'}[action] || label;
+  modal('删除'+label,'<p>确定要从此浏览器中删除'+what+'吗？删除后无法恢复。</p><div class="dialog-actions">'+button('取消','close')+button('删除','remove-'+action,{style:'filled',value})+'</div>');
 }
 
 function settingSwitch(label,field,checked,{value,css='setting-row',accessibleName}={}) {
@@ -2097,7 +2172,7 @@ function renderSettings() {
     '<section class="panel glass setting-card"><h2>'+icon('chat')+'模拟回复</h2><p class="hint">使用预设台词与世界书关键词生成演示回复。</p>'+
     '<label class="field">回复风格<select data-setting="model">'+options([['balanced','标准叙事'],['concise','简洁对白']],settings.model)+'</select></label>'+
     settingSwitch('按 Enter 发送','enter',settings.enter)+'</section>'+
-    '<section class="panel glass setting-card"><h2>'+icon('download')+'本地数据</h2><p class="hint">导出当前浏览器中的会话、收藏、角色、世界书与偏好。</p><div class="button-row" style="margin-top:12px">'+button('导出数据','export-all',{glyph:'download'})+'</div></section></div>';
+    '<section class="panel glass setting-card"><h2>'+icon('download')+'本地数据</h2><p class="hint">导出当前浏览器中的对话、收藏、角色、世界书与偏好。</p><div class="button-row" style="margin-top:12px">'+button('导出数据','export-all',{glyph:'download'})+'</div></section></div>';
 }
 
 function render() {
@@ -2136,10 +2211,12 @@ document.addEventListener('click',event=>{
       view.filter = value;
       for (const chip of document.querySelectorAll('[data-action=filter]')) chip.setAttribute('aria-pressed',String(chip.dataset.value===value));
       renderMarketItems();
+      playCardsIn();
     },
     'reset-filter':()=>{
       view.filter='全部';
       renderMarket();
+      playCardsIn();
       app.querySelector('.chips [aria-pressed="true"]')?.focus();
     },
     detail:()=>showMarketDetail(characterOf(value)),
@@ -2171,13 +2248,13 @@ document.addEventListener('click',event=>{
       notify('角色卡已导出');
     },
     'export-all':()=>{download('雾灯酒馆本地备份',state);notify('本地数据已导出');},
-    'export-chat':()=>{const session=getSession();download(session.name,session);notify('会话已导出');},
+    'export-chat':()=>{const session=getSession();download(session.name,session);notify('对话已导出');},
     'world-book':()=>{state.bookId=value;persist();render();},
     'book-new':()=>bookForm(''),
     'book-edit':()=>bookForm(value),
     'entry-new':()=>entryForm(''),
     'entry-edit':()=>entryForm(value),
-    'delete-session':()=>confirmRemove('会话','session',getSession().id),
+    'delete-session':()=>confirmRemove('对话','session',getSession().id),
     'delete-book':()=>confirmRemove('世界书','book',value),
     'delete-entry':()=>confirmRemove('条目','entry',value),
     'remove-session':()=>{
@@ -2186,7 +2263,7 @@ document.addEventListener('click',event=>{
       drafts.delete(value);
       state.sessions = state.sessions.filter(item=>item.id!==value);
       state.sessionId=getSession()?.id || '';
-      persist();closeModal();render();notify('会话已删除');
+      persist();closeModal();render();notify('对话已删除');
     },
     'remove-book':()=>{
       state.books=state.books.filter(item=>item.id!==value);
@@ -2220,7 +2297,7 @@ document.addEventListener('input',event=>{
 document.addEventListener('change',event=>{
   const target=event.target;
   const field=target.dataset.setting;
-  if (target.id==='sort') { view.sort=target.value;renderMarketItems(); }
+  if (target.id==='sort') { view.sort=target.value;renderMarketItems();playCardsIn(); }
   if (target.id==='import-file') { importRole(target.files[0]);target.value=''; }
   if (!field) return;
   if (field==='scene' || field==='session-book') {
@@ -2231,6 +2308,7 @@ document.addEventListener('change',event=>{
   } else if (field==='entry-enabled') {
     getBook().entries.find(entry=>entry.id===target.dataset.value).enabled=target.checked;
   } else {
+    if (field==='theme') fadeTheme();
     state.settings[field] = field==='theme' ? (target.checked?'dark':'light')
       : target.type==='checkbox' ? target.checked : target.value;
     applySettings();
@@ -2324,11 +2402,14 @@ render();
   const step = (pct,text) => {
     if (done) return;
     bar.style.setProperty('--boot-p',pct+'%');
-    if (text) status.textContent = text;
+    if (text && status.textContent!==text) {
+      status.textContent = text;
+      if (!motionPreference.matches) status.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
+    }
   };
   const finish = () => {
     if (done) return;
-    step(100,'准备就绪');
+    step(100,'雾灯已亮');
     done = true;
     const wait = Math.max(0,minShow-(Date.now()-(window.__bootStart||0)));
     setTimeout(()=>{
@@ -2342,7 +2423,7 @@ render();
   // rAF is paused in background tabs; never let the loader depend on it alone.
   const frame = () => new Promise(resolve=>{ requestAnimationFrame(()=>resolve()); setTimeout(resolve,80); });
   const decode = img => img.complete && img.naturalWidth ? Promise.resolve() : (img.decode ? img.decode().catch(()=>{}) : new Promise(r=>{img.onload=img.onerror=r;}));
-  step(45,'载入角色卡…');
+  step(45,'翻开角色卡…');
   const fonts = (document.fonts?.ready || Promise.resolve()).then(()=>step(70,'整理世界书…'));
   const art = Promise.all(Array.from(document.querySelectorAll('#app img, .sidebar .now img')).slice(0,6).map(decode)).then(()=>step(88,'点亮雾灯…'));
   Promise.race([Promise.all([fonts,art]),timeout(document.hidden?300:3000)]).then(frame).then(finish);
