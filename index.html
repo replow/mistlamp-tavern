@@ -1687,6 +1687,39 @@ html.theme-fade,html.theme-fade *,html.theme-fade *::before,html.theme-fade *::a
 @media (prefers-reduced-motion:reduce){
   .msg-tools{transition:none}
 }
+
+/* ===== P0: shorter hero on desktop · compact search · two-column stage ===== */
+@media (width > 960px){
+  .home-hero-inner{
+    grid-template-columns:minmax(0,1.05fr) minmax(300px,.95fr);
+    grid-template-areas:"search side" "switch side" "copy side";
+    grid-template-rows:auto auto 1fr;
+    align-items:center; gap:8px 28px;
+    min-height:clamp(392px,39vw,470px);
+    padding-top:calc(var(--bar-h) + 20px); padding-bottom:30px;
+  }
+  .home-search-row{grid-area:search; align-self:start}
+  .home-switch{grid-area:switch; align-self:start; padding-top:2px}
+  .home-feature-copy{grid-area:copy; max-width:none; align-self:center; padding-block:8px 10px}
+  .home-stage-side{grid-area:side; align-self:stretch; display:flex; flex-direction:column; justify-content:flex-end; gap:12px; min-width:0}
+  .home-audition{max-width:none; margin-top:0}
+  .home-thumbs{justify-self:stretch; width:auto}
+  .home-character-name{font-size:clamp(2.1rem,3.4vw,3.3rem); margin:10px 0 8px}
+  .home-character-intro{font-size:clamp(.9rem,1.05vw,1.02rem)}
+  .home-hero-actions{margin-top:14px}
+  /* 40px desktop search instead of the 52px touch pill */
+  .home-search-row .market-search-field{min-block-size:40px;padding-inline:12px 5px;gap:8px;border-radius:10px}
+  .home-search-row .market-search-field #search{min-height:38px;font-size:.9rem}
+  .home-search-row .market-search-leading .icon{width:17px;height:17px}
+  .home-search-row .market-search-clear{width:28px;height:28px;border-radius:6px;--md-pressed-radius:6px}
+  .home-search-row .market-search-clear .icon{width:15px;height:15px}
+  .home-search-row .market-search:has(.market-search-panel:not([hidden])) .market-search-field{border-radius:10px 10px 0 0}
+  .home-search-row .market-search-panel{border-radius:0 0 10px 10px;padding:5px 6px 7px}
+  .home-search-row .market-search-row{min-height:38px;border-radius:8px}
+}
+@media (max-width:960px){
+  .home-stage-side{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;min-width:0}
+}
 </style>
 </head>
 <body>
@@ -2642,6 +2675,18 @@ function mountHomeCarousel(stage) {
     if (event.pointerType==='mouse' && hovering) { hovering = false; sync(); }
   },{signal});
   stage.addEventListener('focusin',sync,{signal});
+  // Arrow keys move between featured characters while the switcher has focus.
+  stage.addEventListener('keydown',event=>{
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const step = event.key==='ArrowRight' ? 1 : event.key==='ArrowLeft' ? -1 : 0;
+    if (!step) return;
+    if (!(event.target instanceof Element) || !event.target.closest('.home-thumbs')) return;
+    event.preventDefault();
+    const index = homeFeatureIds.indexOf(view.featuredRole);
+    const next = homeFeatureIds[(index+step+homeFeatureIds.length)%homeFeatureIds.length];
+    homeCarousel?.choose(next);
+    stage.querySelector('.home-thumb[data-value="'+next+'"]')?.focus({preventScroll:true});
+  },{signal});
   stage.addEventListener('focusout',()=>queueMicrotask(()=>{ if (!signal.aborted) sync(); }),{signal});
   document.addEventListener('visibilitychange',sync,{signal});
   systemMotion.addEventListener?.('change',sync,{signal});
@@ -2920,9 +2965,9 @@ function renderMarket() {
     '<div class="home-hero-inner"><div class="home-search-row">'+marketSearchField()+'</div>'+
     '<div class="home-switch" aria-label="市场导航"><button type="button" class="home-switch-active" data-action="home-top" aria-current="page">发现</button><button type="button" data-action="home-genre" data-value="收藏">收藏</button></div>'+
     '<div class="home-feature-copy"><span class="home-feature-tag">✦ 精选角色</span><div class="home-feature-content" aria-live="off"><h2 class="home-character-name"></h2><p class="home-character-intro"></p><div class="home-character-meta"></div></div>'+
-    '<div class="home-audition" aria-label="角色开场白试玩"></div>'+
     '<div class="home-hero-actions">'+button('开始对话','open-chat',{style:'filled',glyph:'play'})+button('检视档案','detail',{style:'outlined',glyph:'sidebar'})+'</div></div>'+
-    '<div class="home-thumbs" role="group" aria-label="切换精选角色">'+thumbs+'</div></div></section>'+
+    '<div class="home-stage-side"><div class="home-audition" aria-label="角色开场白试玩"></div>'+
+    '<div class="home-thumbs" role="group" aria-label="切换精选角色" aria-keyshortcuts="ArrowLeft ArrowRight">'+thumbs+'</div></div></div></section>'+
     renderHomeSections()+marketPresets()+'<section class="home-section home-catalog" id="home-catalog" aria-labelledby="market-list-title" tabindex="-1">'+
     homeHeading('market-list-title','角色图鉴','<div class="home-catalog-tools"><span id="market-count" class="count" aria-live="polite"></span>'+sort+'</div>')+
     '<div class="chips" aria-label="角色分类与筛选">'+topics+'</div><div id="market-followed-authors"></div><div id="market-items" class="character-grid"></div></section></div>';
@@ -4172,6 +4217,24 @@ document.addEventListener('submit',event=>{
 });
 
 document.addEventListener('keydown',event=>{
+  if (roleDrawerOpen() && !dialog.open && !event.altKey && !event.ctrlKey && !event.metaKey &&
+      !(event.target instanceof Element && event.target.closest('input,select,textarea,[contenteditable]'))) {
+    const step = {ArrowDown:1, ArrowRight:1, ArrowUp:-1, ArrowLeft:-1}[event.key];
+    if (step) {
+      const ids = [...new Set([...app.querySelectorAll('#market-items [data-action=detail]')].map(node=>node.dataset.value))];
+      if (ids.length) {
+        event.preventDefault();
+        const at = ids.indexOf(roleDrawerId);
+        const next = ids[((at < 0 ? 0 : at) + step + ids.length) % ids.length];
+        if (next && next !== roleDrawerId) {
+          inspectRole(characterOf(next), roleDrawerReturn);
+          app.querySelector('#market-items .character-card[data-inspecting]')
+            ?.scrollIntoView({block:'nearest', behavior: motionPreference.matches ? 'auto' : 'smooth'});
+        }
+      }
+      return;
+    }
+  }
   if (event.key==='Escape' && editPanelOpen() && !dialog.open) { event.preventDefault(); closeEditPanel(true); return; }
   if (event.key==='Escape' && roleDrawerOpen() && !dialog.open) { event.preventDefault(); closeRoleDrawer(true); return; }
   if (event.key==='Escape' && drawerOpen() && !dialog.open) { closeDrawer(true); return; }
