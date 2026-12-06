@@ -31,6 +31,7 @@ PATCHES = [
     'patches/patch-p11.txt',
     'patches/patch-p0.txt',
     'patches/patch-nav.txt',
+    'patches/patch-responsive.txt',
 ]
 
 BLOCK = re.compile(r'@@ OLD\n(.*?)\n@@ NEW\n(.*?)\n(?=@@ OLD\n|\Z)', re.S)

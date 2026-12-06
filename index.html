@@ -1729,6 +1729,116 @@ html.theme-fade,html.theme-fade *,html.theme-fade *::before,html.theme-fade *::a
     overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0
   }
 }
+
+/* ===== Responsive pass: ultrawide, tablet, touch ===== */
+
+/* 5 · Ultrawide. The hero art stays full-bleed; the content on top of it, and every
+   section below it, shares one centred column so cards stop stretching across 3000px. */
+.home-market{--home-max:1760px;--home-pad:max(var(--home-gutter),(100% - var(--home-max)) / 2)}
+.home-hero-inner{padding-inline:var(--home-pad)}
+.home-market > .home-section{inline-size:min(100%,var(--home-max));margin-inline:auto}
+@media (width > 960px){
+  .home-hero-art img{width:min(80%,1500px)}
+}
+/* Top-nav bar contents line up with the same column on very wide screens. */
+@media (width >= 2000px){
+  :root[data-desktop-nav="top"] .appbar{padding-inline:max(var(--pc-gutter,20px),(100% - 1760px) / 2)}
+}
+
+/* 7 · Continue-story cards follow the room they actually have, not the viewport,
+   so a narrow content column (tablet portrait, wide sidebar) drops to 2 / 1 columns. */
+.home-market{container:home-market / inline-size}
+@container home-market (max-width:760px){
+  .home-recent-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-recent-grid > :nth-child(3){display:none}
+}
+@container home-market (max-width:470px){
+  .home-recent-grid{grid-template-columns:1fr}
+  .home-recent-grid > :nth-child(3){display:flex}
+}
+
+/* 8A · Touch: messages get a visible "more" button that reveals copy / regenerate. */
+.msg-more{display:none}
+@media (hover:none), (pointer:coarse){
+  .message{margin-bottom:20px}
+  /* A small badge on the bubble's lower corner: takes no line of its own, 44px hit area. */
+  .msg-more{
+    position:absolute;z-index:2;bottom:-13px;inset-inline-end:8px;
+    display:grid;place-items:center;width:26px;height:26px;padding:0;
+    border:1px solid var(--line);border-radius:50%;
+    background:var(--raised);color:var(--muted)
+  }
+  .msg-more::after{content:"";position:absolute;inset:-9px;border-radius:50%}
+  .msg-more .icon{width:15px;height:15px}
+  .msg-more[aria-expanded="true"]{color:var(--text);border-color:var(--line-strong)}
+  .msg-tools{display:none}
+  .message.tools-open .msg-tools{display:flex}
+  .msg-tools .icon-button{width:36px;height:36px;border-radius:9px}
+  .msg-tools .icon-button .icon{width:17px;height:17px}
+  .message.tools-open .msg-tools{top:-22px}
+}
+/* Hybrid devices that also have a mouse keep the hover toolbar. */
+@media (any-hover:hover) and (any-pointer:fine){
+  .message:hover .msg-tools,.message:focus-within .msg-tools{display:flex;opacity:1;pointer-events:auto}
+}
+
+/* Touch: cards have no hover, so keep the quick-chat button visible (desktop widths only). */
+@media (width > 960px) and (hover:none){
+  .card-quick-chat{opacity:1;transform:none;pointer-events:auto}
+}
+
+/* 9 · Split handle: still a hairline, but a 44px invisible hit area for fingers.
+   z-index lifts it over the right panel, which otherwise paints above the right half. */
+@media (width > 720px){
+  .split-resizer{z-index:1}
+  .split-resizer::after{content:"";position:absolute;inset:0 -12px}
+}
+@media (width > 720px) and (pointer:coarse){
+  .split-resizer::after{inset:0 -18px}
+  .split-resizer::before{opacity:.8}
+}
+
+/* 2 · Phone stage: first reply visible, the rest behind "更多回应". */
+.home-prompt-more{display:none}
+@media (width <= 720px){
+  .home-audition-prompts:not(.is-expanded) .home-prompt-chip[data-extra]{display:none}
+  .home-prompt-more{
+    display:inline-flex;align-items:center;gap:5px;padding:5px 11px;
+    border-radius:999px;border:1px dashed rgba(255,255,255,.24);background:transparent;
+    color:#d9d4de;font-size:.76rem;line-height:1.35;cursor:pointer
+  }
+  .home-prompt-more .icon{width:12px;height:12px}
+  .home-audition-prompts.is-expanded .home-prompt-more{display:none}
+  .home-feature-copy{padding-top:clamp(34px,11vw,72px)}
+  .home-hero-actions{margin-top:14px}
+  /* Featured characters scroll in one row instead of a 2×2 block. */
+  .home-thumbs{
+    display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;
+    margin-inline:calc(-1 * var(--home-gutter));padding-inline:var(--home-gutter);
+    scroll-padding-inline:var(--home-gutter);scrollbar-width:none
+  }
+  .home-thumbs::-webkit-scrollbar{display:none}
+  .home-thumb{flex:0 0 clamp(128px,40vw,172px);scroll-snap-align:start}
+}
+
+/* 1 · Dock legibility: content scrolling behind the floating dock gets a denser glass
+   (20% → 62%) so labels underneath no longer compete with the dock icons. */
+@media (width <= 720px){
+  :root{--dock-glass:rgba(28,28,30,.62)}
+  :root[data-theme="light"]{--dock-glass:rgba(255,255,255,.66)}
+}
+
+/* 11 · Shortcut badges only when some fine pointer exists (desktop, or a tablet with
+   trackpad/keyboard case). Pure-touch devices hide them; the shortcuts still work. */
+@media not all and (any-pointer:fine){
+  .home-search-row .market-search .market-search-kbd,.market-search-kbd,.bar-search .kbd{display:none!important}
+}
+
+/* 10 · Touch targets on the stage: same look, taller hit area. */
+@media (pointer:coarse){
+  .home-prompt-chip,.home-prompt-more{min-height:40px;padding-block:8px}
+  .home-audition-prompts{gap:8px}
+}
 </style>
 </head>
 <body>
@@ -1881,6 +1991,7 @@ const glyphs = {
   trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13m-8 4v5m4-5v5"/>',
   sidebar:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16"/>',
   menu:'<path d="M4 7h16M4 12h10M4 17h16"/>',
+  more:'<path d="M6 12h.01M12 12h.01M18 12h.01" stroke-width="3"/>',
   keyboard:'<rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12.5h.01M10 12.5h.01M14 12.5h.01M18 12.5h.01M8 15.5h8"/>',
   database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"/>'
 };
@@ -2644,6 +2755,15 @@ function promptsForRole(role) {
     '顺着话头：「继续说吧，我在听。」'
   ];
 }
+/* Touch: message actions sit behind a "more" button; close any open set except `keep`. */
+function closeMessageTools(keep) {
+  for (const row of document.querySelectorAll('.message.tools-open')) {
+    if (row===keep) continue;
+    row.classList.remove('tools-open');
+    row.querySelector('.msg-more')?.setAttribute('aria-expanded','false');
+  }
+}
+
 const homeCarouselDelay = 6500;
 let homeCarousel;
 const homeCarouselMotionReduced = () => systemMotion.matches || motionPreference.matches;
@@ -2749,8 +2869,9 @@ function renderHomeFeature(animate=false) {
       (role.stage?'<p class="home-audition-stage">'+esc(role.stage)+'</p>':'')+
       '<blockquote class="home-audition-line">“'+esc(role.first)+'”</blockquote>'+
       '<div class="home-audition-prompts" role="group" aria-label="快捷开场回应">'+
-      prompts.map(line=>'<button type="button" class="home-prompt-chip" data-action="quick-prompt" data-role="'+esc(role.id)+'" data-prompt="'+esc(line)+'">'+
+      prompts.map((line,index)=>'<button type="button" class="home-prompt-chip" data-action="quick-prompt" data-role="'+esc(role.id)+'" data-prompt="'+esc(line)+'"'+(index>0?' data-extra':'')+'>'+
         icon('send')+'<span>'+esc(line)+'</span></button>').join('')+
+      (prompts.length>1?'<button type="button" class="home-prompt-more" data-action="home-prompts-more" aria-expanded="false">'+icon('plus')+'<span>更多回应（'+(prompts.length-1)+'）</span></button>':'')+
       '</div>';
   }
   for (const action of stage.querySelectorAll('.home-hero-actions [data-action]')) action.dataset.value = role.id;
@@ -3411,6 +3532,7 @@ function renderMessages(session) {
     session.messages.map((message,index)=>'<article class="message '+message.role+'" aria-label="'+(message.role==='user'?'你':esc(character.name))+'">'+
       (message.role==='assistant'?avatar(character):'')+'<div class="bubble">'+(message.stage?'<p class="stage">'+esc(message.stage)+'</p>':'')+'<p>'+esc(message.text)+'</p>'+
       (message.matches?.length?'<p class="lore-match">世界书 · '+message.matches.map(esc).join('、')+'</p>':'')+
+      '<button type="button" class="msg-more" data-action="msg-more" aria-label="消息操作" aria-expanded="false">'+icon('more')+'</button>'+
       '<div class="msg-tools" role="group" aria-label="消息操作">'+
         iconButton('复制这条消息','msg-copy','copy',{value:String(index)})+
         (message.role==='assistant' && index===lastAssistant && !thinking ? iconButton('重新生成这条回复','msg-retry','retry',{value:String(index)}) : '')+
@@ -3926,6 +4048,7 @@ document.addEventListener('click',event=>{
   if (dialog.hasAttribute('data-closing') && dialog.contains(event.target)) return;
   if (event.target.closest('.market-search-field')) openMarketSearchResults();
   else if (!event.target.closest('#market-search-panel')) closeMarketSearchResults();
+  if (!event.target.closest('.message.tools-open')) closeMessageTools();
   const element = event.target.closest('[data-action]');
   if (!element) return;
   const {action,value} = element.dataset;
@@ -3993,6 +4116,12 @@ document.addEventListener('click',event=>{
     },
     'home-top':()=>window.scrollTo({top:0,behavior:motionPreference.matches?'auto':'smooth'}),
     'home-feature':()=>homeCarousel?.choose(value),
+    'home-prompts-more':()=>{
+      const group = element.closest('.home-audition-prompts');
+      group.classList.add('is-expanded');
+      element.setAttribute('aria-expanded','true');
+      group.querySelector('[data-extra]')?.focus({preventScroll:true});
+    },
     'home-genre':()=>filterMarket(value,true),
     'home-rank-step':()=>{
       const list = app.querySelector('.home-rank-list');
@@ -4039,6 +4168,14 @@ document.addEventListener('click',event=>{
     'session-options':sessionOptions,
     continue:()=>reply(getSession()),
     regenerate:()=>reply(getSession(),1),
+    'msg-more':()=>{
+      const row = element.closest('.message');
+      const open = !row.classList.contains('tools-open');
+      closeMessageTools(row);
+      row.classList.toggle('tools-open',open);
+      element.setAttribute('aria-expanded',String(open));
+      if (open) row.querySelector('.msg-tools .icon-button')?.focus({preventScroll:true});
+    },
     'msg-copy':()=>{
       const session = getSession();
       const message = session?.messages?.[Number(value)];
@@ -4243,6 +4380,12 @@ document.addEventListener('keydown',event=>{
       }
       return;
     }
+  }
+  if (event.key==='Escape' && document.querySelector('.message.tools-open')) {
+    const row = document.querySelector('.message.tools-open');
+    closeMessageTools();
+    row.querySelector('.msg-more')?.focus({preventScroll:true});
+    return;
   }
   if (event.key==='Escape' && editPanelOpen() && !dialog.open) { event.preventDefault(); closeEditPanel(true); return; }
   if (event.key==='Escape' && roleDrawerOpen() && !dialog.open) { event.preventDefault(); closeRoleDrawer(true); return; }
